@@ -352,13 +352,20 @@ class BackendTest(unittest.TestCase):
         self.assertIn("Vendor pitch", self.h.tool("list", {"query": "vendor"}))
         self.g_busy()
         free = self.h.tool("free", {"duration": 30, "guests": ["ana@example.com"],
-                                    "start": (self.today + timedelta(days=7)).isoformat(),
-                                    "end": (self.today + timedelta(days=8)).isoformat()})
+                                    "start": self.busy_day().isoformat(),
+                                    "end": (self.busy_day() + timedelta(days=1)).isoformat()})
         self.assertIn("Open 30-minute times", free)
         self.assertNotIn("9:00 AM - 9:30 AM", free.split("\n")[1])         # standup at 9:30, Ana busy 9-12
 
-    def g_busy(self):
+    def busy_day(self):
+        """The day Ana is busy on and open times are asked of: a week from today, or the Monday after where that is a
+        weekend -- open times are within working days (work_days: Monday to Friday), so a weekend's has none and the
+        first offered would be the next Monday's, when she is not busy."""
         d = self.today + timedelta(days=7)
+        return d + timedelta(days={5: 2, 6: 1}.get(d.weekday(), 0))
+
+    def g_busy(self):
+        d = self.busy_day()
         self.h.g.busy["ana@example.com"] = [(at(d, 9), at(d, 12))]
 
     def test_view_told_to_agents_after_it_settles_and_open_names_it(self):
