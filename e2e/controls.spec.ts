@@ -404,27 +404,31 @@ test("month: a day's number, a cell clicked to add an all-day event, an event dr
   await panel.locator("body").press("m");
   const cell = panel.locator(".mcell:not(.other)").nth(20);
   await expect(cell).toBeVisible();
-  // an empty spot of the cell, wherever its number, its events and its "2 more" leave one (a short panel's cells are
-  // short): each spot where the cell itself is on top, tried until a click would land on it
-  const spots = await cell.evaluate((n) => {
-    const r = n.getBoundingClientRect(),
-      found: { x: number; y: number }[] = [];
-    for (let y = r.height - 8; y > 4; y -= 4)
-      for (let x = 8; x < r.width - 4; x += 8)
-        if (document.elementFromPoint(r.left + x, r.top + y) === n) found.push({ x, y });
-    return found;
-  });
-  let spot: { x: number; y: number } | null = null;
-  for (const position of spots) {
-    const lands = await cell.click({ position, trial: true, timeout: 500 }).then(
-      () => true,
-      () => false,
-    );
-    if (lands && !spot) spot = position;
-    if (spot) break;
-  }
-  expect(spot, "an empty spot in the day's cell").not.toBeNull();
-  await cell.click({ position: spot! });
+  // An empty spot of the cell, wherever its number, its events and its "2 more" leave one (a short panel's cells are
+  // short): each spot where the cell itself is on top is tried, and the first a press would land on is pressed. An
+  // event drawn over a spot (the month's events come after its cells; WebKit's press finds one where the page's own
+  // look at the point does not) rules that spot out; with none left the spots are looked for again.
+  await expect(async () => {
+    const spots = await cell.evaluate((n) => {
+      const r = n.getBoundingClientRect(),
+        found: { x: number; y: number }[] = [];
+      for (let y = r.height - 8; y > 4; y -= 4)
+        for (let x = 8; x < r.width - 4; x += 8)
+          if (document.elementFromPoint(r.left + x, r.top + y) === n) found.push({ x, y });
+      return found;
+    });
+    expect(spots.length, "empty spots in the day's cell").toBeGreaterThan(0);
+    for (const position of spots) {
+      const lands = await cell.click({ position, trial: true, timeout: 1_500 }).then(
+        () => true,
+        () => false,
+      );
+      if (!lands) continue;
+      await cell.click({ position, timeout: 3_000 });
+      return;
+    }
+    throw new Error("no empty spot of the day's cell takes a press yet");
+  }).toPass({ timeout: 25_000 });
   const bubble = panel.locator("#bubble");
   await expect(bubble).toBeVisible();
   await bubble.getByLabel("Title").fill(own("Month day"));
