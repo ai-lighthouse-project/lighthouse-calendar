@@ -8,6 +8,8 @@ import { keepTell, tellBox } from "./tell.js";
 
 // -- placing a floating box beside what it is about
 
+const CORNER_HIGH = 40;   // how far down the page's buttons over the panel's top right corner reach, in px
+
 export function place(box, anchor, prefer = "right") {
   const host = $("app").getBoundingClientRect();
   const r = anchor ? anchor.getBoundingClientRect() : { left: host.width / 2, right: host.width / 2, top: 120, bottom: 120, width: 0, height: 0 };
@@ -26,8 +28,17 @@ export function place(box, anchor, prefer = "right") {
       : (left >= 8 ? left : right + w <= host.width - 8 ? right : 8);
     y = Math.min(Math.max(8, r.top), host.height - h - 8);
   }
-  box.style.left = `${Math.max(8, x)}px`;
-  box.style.top = `${Math.max(8, y)}px`;
+  x = Math.max(8, x);
+  y = Math.max(8, y);
+  // Galaxia's own buttons lie over the panel's top right corner (--ag-corner wide, a button high): a box that would
+  // reach under them starts below them, or to their left where the panel is too short for that, so its own Close at its top right is never covered
+  const corner = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ag-corner")) || 0;
+  if (corner && x + w > host.width - corner && y < CORNER_HIGH) {
+    if (CORNER_HIGH + h <= host.height - 8) y = CORNER_HIGH;
+    else if (host.width - corner - w - 4 >= 8) x = host.width - corner - w - 4;   // (no room below them: beside them)
+  }
+  box.style.left = `${x}px`;
+  box.style.top = `${y}px`;
 }
 
 const fullDay = (d) => dayLabel(d, { weekday: "long", month: "long", day: "numeric" });
