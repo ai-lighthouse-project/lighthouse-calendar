@@ -158,7 +158,7 @@ export function openPop(o, anchor) {
   const also = (o.accounts || []).filter((a) => a !== o.account);
   body.push(row("cal", el("span", {}, cal ? cal.name : o.cal,
     multi() ? el("span", { class: "p-acct" }, el("span", { class: "acct-dot", style: `--c:${(accountOf(o.account) || {}).color || "#888"}`, "aria-hidden": "true" }), accountName(o.account)) : null),
-    also.length ? el("div", { class: "p-sub p-also" }, `Also in ${also.map(accountName).join(" and ")}: the same event, drawn once`) : null,
+    also.length ? el("div", { class: "p-sub p-also" }, `Also in ${also.map(accountName).join(" and ")}`) : null,
     o.organizer.email && !o.organizer.self && o.organizer.email !== o.cal_id ? el("div", { class: "p-sub" }, `Created by ${o.organizer.name || o.organizer.email}`) : null,
     o.transparency === "transparent" ? el("div", { class: "p-sub" }, "Free") : null,
     o.visibility && o.visibility !== "default" ? el("div", { class: "p-sub" }, o.visibility === "private" ? "Private" : "Public") : null));

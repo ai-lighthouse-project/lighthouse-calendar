@@ -7,7 +7,7 @@
 name = "calendar"
 label = "Calendar"
 version = "1"
-description = "your Google Calendar, with agents that find times, brief your day and propose changes you accept"
+description = "your Google Calendar; agents find times, brief your day and propose changes"
 instances = "one"
 access = "task"
 mark = "mark.svg"
