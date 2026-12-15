@@ -315,6 +315,20 @@ async function boxOf(node: import("@playwright/test").Locator) {
   throw new Error("never still");
 }
 
+/** The first day of the month's grid from `from` on with no event on it and the next day beside it in its week; -1, none. */
+async function freeDay(panel: FrameLocator, from: number) {
+  return panel.locator(".mcell:not(.other)").evaluateAll((cells, from) => {
+    const bars = [...document.querySelectorAll(".mev")].map((b) => b.getBoundingClientRect());
+    for (let i = from; i < cells.length - 1; i++) {
+      const r = cells[i].getBoundingClientRect(), n = cells[i + 1].getBoundingClientRect();
+      if (n.top !== r.top || cells[i].querySelector(".m-more")) continue;
+      if (bars.some((b) => b.top >= r.top - 1 && b.bottom <= r.bottom + 1 && b.left < r.right - 1 && b.right > r.left + 1)) continue;
+      return i;
+    }
+    return -1;
+  }, from);
+}
+
 /** A drag with the mouse, from one point to another, in steps. */
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
   await page.mouse.move(from.x, from.y);
@@ -402,7 +416,11 @@ test("month: a day's number, a cell clicked to add an all-day event, an event dr
   await expect(panel.locator("#view-name")).toHaveText("Day");
   await expect(panel.locator("#title")).toContainText("15");
   await panel.locator("body").press("m");
-  const cell = panel.locator(".mcell:not(.other)").nth(20);
+  await boxOf(panel.locator(".mcell:not(.other)").first());                              // (drawn, with its data)
+  // a day with nothing on it, beside the next: a crowded day's foot is its "N more", and a short panel shows few lanes
+  const free = await freeDay(panel, 20);
+  expect(free).toBeGreaterThanOrEqual(0);
+  const cell = panel.locator(".mcell:not(.other)").nth(free);
   await expect(cell).toBeVisible();
   const box = await boxOf(cell);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height - 8);
@@ -414,7 +432,7 @@ test("month: a day's number, a cell clicked to add an all-day event, an event dr
   await expect(made).toBeVisible();
   // dragged a day on: asked, saved
   const mb = await boxOf(made);
-  const next = await boxOf(panel.locator(".mcell:not(.other)").nth(21));
+  const next = await boxOf(panel.locator(".mcell:not(.other)").nth(free + 1));
   await drag(page, { x: mb.x + 20, y: mb.y + mb.height / 2 }, { x: next.x + next.width / 2, y: next.y + next.height - 10 });
   await expect(bubble).toContainText("Move to");
   await bubble.getByRole("button", { name: "Save" }).click();

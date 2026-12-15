@@ -26,9 +26,21 @@ export function place(box, anchor, prefer = "right") {
       : (left >= 8 ? left : right + w <= host.width - 8 ? right : 8);
     y = Math.min(Math.max(8, r.top), host.height - h - 8);
   }
-  box.style.left = `${Math.max(8, x)}px`;
-  box.style.top = `${Math.max(8, y)}px`;
+  x = Math.max(8, x);
+  y = Math.max(8, y);
+  // the page's own buttons over the panel's top right (--ag-corner wide, 6px in, CORNER_FOOT tall) never cover the box's
+  // own, its × first: a box reaching into that corner goes below it (a short panel: shorter, not off its foot)
+  const corner = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ag-corner")) || 0;
+  if (corner && x + w > host.width - corner && y < CORNER_FOOT - host.top) {
+    y = CORNER_FOOT - host.top;
+    box.style.maxHeight = `${Math.max(120, host.height - y - 8)}px`;
+  }
+  box.style.left = `${x}px`;
+  box.style.top = `${y}px`;
 }
+
+/** How far down the page's buttons at a panel's top right reach, with a little room: 6px in, a 28px icon button. */
+const CORNER_FOOT = 42;
 
 const fullDay = (d) => dayLabel(d, { weekday: "long", month: "long", day: "numeric" });
 
