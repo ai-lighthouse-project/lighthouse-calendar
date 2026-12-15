@@ -9,7 +9,7 @@ A calendar is keyed "<account>|<calendar id>" (ckey): two accounts may hold a ca
 account kept before there could be several becomes the first account on the first start (Core._migrate).
 
 The OAuth client and each account's refresh token are shared with the other apps that use Google (Mail), in the
-Galaxia home (google_home.py: <home>/google/): one consent connects an account in each, an account another app signs
+Lighthouse home (google_home.py: <home>/google/): one consent connects an account in each, an account another app signs
 in is taken up here (Core.take_shared), and Calendar's access tokens are its own, in memory. What Calendar kept
 itself before (credentials.json) moves in on the first start (Core._take_legacy)."""
 

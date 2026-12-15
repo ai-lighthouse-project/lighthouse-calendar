@@ -1,4 +1,4 @@
-/* The Calendar panel, in Galaxia's colours (kit.css's vars, light and dark) and laid out as Google Calendar is: a bar,
+/* The Calendar panel, in Lighthouse's colours (kit.css's vars, light and dark) and laid out as Google Calendar is: a bar,
 the calendars beside, and the views. Readable from about 420px wide to a full screen. */
 :root {
   --accent: #1a73e8;
@@ -55,7 +55,7 @@ kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--ring)
 .btn.sm { height: 28px; padding: 0 11px; font-size: 12.5px; }
 .btn.ai { border-color: var(--accent-line); color: var(--accent); }
 .btn.danger { background: var(--critical); border-color: var(--critical); color: #fff; }
-/* Galaxia's mark, where AI is shown: its own colours, sized to its line, never recoloured or cropped */
+/* Lighthouse's mark, where AI is shown: its own colours, sized to its line, never recoloured or cropped */
 .gx { display: inline-block; flex: none; vertical-align: middle; border-radius: 4px; }
 .btn:disabled { opacity: .55; cursor: default; }
 .link-btn { color: var(--accent); font-size: 13px; font-weight: 500; }

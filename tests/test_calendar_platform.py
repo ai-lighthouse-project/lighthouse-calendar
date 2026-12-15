@@ -58,7 +58,7 @@ if __name__ == "__main__":
 
 
 class OwnAgentTest(HomeBase):
-    """(1.17, Galaxia's DESIGN.md step 44) A new Calendar on a real platform, its asks sent (the stub in every
+    """(1.17, Lighthouse's DESIGN.md step 44) A new Calendar on a real platform, its asks sent (the stub in every
     harness's place): its own agent made as it opens -- named "Calendar", attached to it -- and Calendar's first ask
     sent to it, no other agent started."""
 

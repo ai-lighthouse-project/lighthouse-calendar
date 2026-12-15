@@ -409,8 +409,8 @@ class Assist:
     def _own(self) -> Optional[Tuple[Here, str]]:
         """The agent the platform made with an instance ([[agents]], attached to it): (1.18) the one agents.list says
         is its own (`own`) -- an instance whose rows say `own` and none true has none, whatever their names; on an older
-        Galaxia (1.17), which says no `own`, the one named AGENT_NAME, else -- renamed by the user -- an instance's one
-        attached agent (since Galaxia's step 44 an app's own agents alone are attached). Kept as Calendar's from now on
+        Lighthouse (1.17), which says no `own`, the one named AGENT_NAME, else -- renamed by the user -- an instance's one
+        attached agent (since Lighthouse's step 44 an app's own agents alone are attached). Kept as Calendar's from now on
         -> it and its instance; None: no instance has one."""
         listed = []
         for i in self.instances():
@@ -455,7 +455,7 @@ class Assist:
             inst = instance or next(iter(self.instances()), None)
             if inst is None:
                 return False
-            # (an instance with no agent of its own: one opened before Galaxia's step 44, 1.17's [[agents]])
+            # (an instance with no agent of its own: one opened before Lighthouse's step 44, 1.17's [[agents]])
             ch = inst.agents.start(text, name=AGENT_NAME, **said)
             self.store.put("agent", {"instance": inst.instance.id, "gatherer": inst.instance.gatherer, "channel": ch})
             return True

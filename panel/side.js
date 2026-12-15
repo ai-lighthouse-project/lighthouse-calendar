@@ -325,7 +325,7 @@ function drawSettingsIn(box) {
       toggle("ai_proposals", "Agents' suggestions", "Agents working with Calendar may suggest changes for you to accept")),
     sec("Agents and notifications",
       line("Tell agents about", sel("tell_agents", [["changes", "Changes by others and invitations"], ["none", "Nothing"]], "Tell agents about")),
-      toggle("notify_system", "Notifications on the computer", "Reminders and invitations pop up outside Galaxia too"))));
+      toggle("notify_system", "Notifications on the computer", "Reminders and invitations pop up outside Lighthouse too"))));
   box.onkeydown = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSettings(); } };
 }
 

@@ -29,7 +29,7 @@ writes on its own.
   "add Maya to this", "move this to tomorrow same time", "book a room and invite Maya", "block this for focus". The
   agent answers with a suggestion, a note on the event, or a question in the panel. It's your own message, so no AI
   setting turns it off.
-- **AI, by the app's own agent** (named "Calendar", made with Calendar as it opens; shown with Galaxia's mark): quick add in plain words ("Lunch with Maya Fri 1pm at
+- **AI, by the app's own agent** (named "Calendar", made with Calendar as it opens; shown with Lighthouse's mark): quick add in plain words ("Lunch with Maya Fri 1pm at
   Nopa" is read at once; what the app can't read goes to the agent), finding a time with AI, and a daily brief each
   morning. Each can be turned off in the settings.
 - **Agents working with Calendar** read your calendar and propose: new events, changes, deletions and answers to
@@ -40,7 +40,7 @@ writes on its own.
   invitation goes out, until you accept; then Google emails the guests, as when you save in the editor.
 - **Notifications:** reminders ("Design review in 10 min · Join"), invitations, and the daily brief.
 
-An app of [Galaxia](https://github.com/galaxia-hq/Galaxia) (`app.toml`: what it is, its tools, what it may do). Its
+An app of [Lighthouse](https://github.com/ai-lighthouse-project/lighthouse) (`app.toml`: what it is, its tools, what it may do). Its
 backend is the Python package `galaxia_calendar` (`python -m galaxia_calendar.backend`), its panel `panel/`.
 
 ## Connecting to Google
@@ -54,10 +54,10 @@ The setup screen first uses what is there:
 
 - **A client both apps share already:** "Sign in with Google".
 - **A Google client file in your downloads** (Google names it `client_secret_….json`; any name works, as long as it
-  is a Desktop app client): "Use it" keeps it and opens Google's sign-in. Calendar looks in the Galaxia Browser's
+  is a Desktop app client): "Use it" keeps it and opens Google's sign-in. Calendar looks in the Lighthouse Browser's
   downloads and in `~/Downloads`, reading only small `.json` files there. It deletes the Browser's copy once it is
   kept, and never changes anything in your own Downloads.
-- **Otherwise, "Set it up for me":** Calendar's agent makes the client in the Galaxia Browser of its task. It creates
+- **Otherwise, "Set it up for me":** Calendar's agent makes the client in the Lighthouse Browser of its task. It creates
   a new Google Cloud project, turns on the Gmail and Calendar APIs, sets up the consent screen and publishes it, then
   creates a Desktop app client and downloads it. The screen shows each step, and says when it's your turn: log in to
   Google, then tick "I agree". If Google won't publish the app, the screen asks for your addresses to add as test
@@ -74,7 +74,7 @@ expires or goes offline shows its state by its name, and "Sign in again" fixes i
 **How it signs in:** Google's installed-app flow, PKCE and a redirect to a listener on `127.0.0.1` that the backend
 runs.
 
-**Where it's kept:** the shared sign-in is in the Galaxia home, in `google/`, a folder readable by you only:
+**Where it's kept:** the shared sign-in is in the Lighthouse home, in `google/`, a folder readable by you only:
 
 - `client.json`: the client.
 - `apps.json`: each app's scopes.
@@ -91,7 +91,7 @@ account you removed back by itself. A sign-in that lapses is notified once.
 **Moving in:** a Calendar that kept its own sign-in (`credentials.json`) moves it into the shared folder on its first
 start, and keeps the old file as `credentials.moved.json`.
 
-The app keeps a local cache (`calendar.db`) and syncs about every 30 seconds while Galaxia runs, by Google's sync
+The app keeps a local cache (`calendar.db`) and syncs about every 30 seconds while Lighthouse runs, by Google's sync
 tokens. Google is behind one provider interface (`galaxia_calendar/providers.py`), so another service can be added.
 
 ## Trying it without Google
@@ -109,20 +109,20 @@ GALAXIA_CALENDAR_PROVIDER=sample GALAXIA_CALENDAR_AGENTS=held \
 
 ## Install
 
-From Galaxia's Apps page, or:
+From Lighthouse's Apps page, or:
 
 ```sh
-galaxia apps install https://github.com/galaxia-hq/galaxia-calendar
+lighthouse apps install https://github.com/ai-lighthouse-project/lighthouse-calendar
 ```
 
 ## Develop
 
-A venv with Galaxia and this app installed (Python 3.11 or newer), and the browser tests' Node packages (Node 22,
+A venv with Lighthouse and this app installed (Python 3.11 or newer), and the browser tests' Node packages (Node 22,
 pnpm through corepack):
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install "galaxia @ git+https://github.com/galaxia-hq/Galaxia"   # or: pip install -e ../Galaxia
+pip install "galaxia @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
 pip install -e .
 corepack pnpm install --frozen-lockfile
 corepack pnpm exec playwright install chromium firefox webkit
@@ -156,5 +156,5 @@ wide and narrow.
 
 ## CI
 
-`.github/workflows/tests.yml` runs all of these on each pull request and push to `main`, against Galaxia checked out
-with a read-only deploy key (the repository secret `GALAXIA_DEPLOY_KEY`, as Galaxia's other app repositories have it).
+`.github/workflows/tests.yml` runs all of these on each pull request and push to `main`, against Lighthouse checked out
+with a read-only deploy key (the repository secret `GALAXIA_DEPLOY_KEY`, as Lighthouse's other app repositories have it).

@@ -63,7 +63,7 @@ export const SVG = {
   undo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-1"/></svg>',
 };
 
-/** Galaxia's mark, where AI is shown: its own picture, at the size of the line it sits in (never recoloured). */
+/** Lighthouse's mark, where AI is shown: its own picture, at the size of the line it sits in (never recoloured). */
 export function mark(size = 16, cls = "") {
   return el("img", { src: "galaxia.svg", class: `gx${cls ? ` ${cls}` : ""}`, width: String(size), height: String(size),
     alt: "", "aria-hidden": "true", draggable: "false" });

@@ -133,4 +133,4 @@ def _page(ok: bool, said: str) -> str:
     return ("<!doctype html><meta charset=utf-8><title>Calendar</title>"
             "<body style=\"font:16px system-ui;margin:15vh auto;max-width:420px;text-align:center;color:#222\">"
             f"<h1 style=\"font-size:20px;color:{color}\">{html.escape(said)}</h1>"
-            "<p>You can close this tab and go back to Galaxia.</p></body>")
+            "<p>You can close this tab and go back to Lighthouse.</p></body>")

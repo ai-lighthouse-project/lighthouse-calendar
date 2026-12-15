@@ -503,7 +503,7 @@ class BackendTest(unittest.TestCase):
 
 class OwnAgentTest(unittest.TestCase):
     """The app's own agent: started with the first ask, sent the next ones with their kind; its answers through the
-    tools close the asks. The instance with no agent attached to it here (Host's c1 detached): since Galaxia's step 44
+    tools close the asks. The instance with no agent attached to it here (Host's c1 detached): since Lighthouse's step 44
     only an app's own agents are attached, and one lone attached agent is taken for Calendar's own."""
 
     def setUp(self):
@@ -533,7 +533,7 @@ class OwnAgentTest(unittest.TestCase):
         return self.h.post("ask", {"kind": "quick_add", "text": "drinks with the design team sometime thursday"})
 
     def test_an_instance_from_before_keeps_the_agent_it_started(self):
-        """(Galaxia's step 44) An instance opened before it, its agent kept ("agent"): that agent asked still, none
+        """(Lighthouse's step 44) An instance opened before it, its agent kept ("agent"): that agent asked still, none
         started."""
         self.h.fake.attach(self.h.inst, "c1")
         self.h.app.store.put("agent", {"instance": self.h.inst.id, "gatherer": self.h.inst.gatherer, "channel": "c1"})
@@ -542,7 +542,7 @@ class OwnAgentTest(unittest.TestCase):
         self.assertEqual([c["channel"] for c in self.h.calls("agents.send")], ["c1"])
 
     def older_galaxia(self):
-        """A Galaxia before 1.18: its agents.list says no `own`."""
+        """A Lighthouse before 1.18: its agents.list says no `own`."""
         listed = self.h.fake.platform._agents_list
         self.h.fake.platform._agents_list = lambda inst, args, incoming: [
             {k: v for k, v in r.items() if k != "own"} for r in listed(inst, args, incoming)]
@@ -594,7 +594,7 @@ class OwnAgentTest(unittest.TestCase):
 
     def test_an_agent_not_its_own_is_never_taken_for_it_whatever_its_name(self):
         """(1.18) The instance's one attached agent, named "Calendar" but not its own (attached by an app's
-        agents.attach before Galaxia's step 44): never sent to; Calendar's own started."""
+        agents.attach before Lighthouse's step 44): never sent to; Calendar's own started."""
         self.h.fake.platform.states["c1"] = {"name": "Calendar"}
         self.h.fake.attach(self.h.inst, "c1")
         self.quick_add()

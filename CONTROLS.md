@@ -217,7 +217,7 @@ The setup screen is shared with Mail (`panel/google-setup.js`); what it shows de
 
 ## The AI buttons with a real agent
 
-The AI buttons were tried once each on a scratch platform of my own (`galaxia start` on a fresh home, its context
+The AI buttons were tried once each on a scratch platform of my own (`lighthouse start` on a fresh home, its context
 model `claude-code/sonnet`). The app's own "Calendar" agent ran for real (not held), on the sample's two accounts.
 
 | Button | What came back | Time |
