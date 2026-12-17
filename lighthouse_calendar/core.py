@@ -23,15 +23,15 @@ import time
 from datetime import date, datetime, timedelta
 from typing import Callable, Dict, List, Optional, Tuple
 
-from galaxia_app import GalaxiaError, Here, Invalid, NotFound, Refused
+from lighthouse_app import LighthouseError, Here, Invalid, NotFound, Refused
 
-from galaxia_calendar import providers, recur
-from galaxia_calendar.google_home import AutoSetup, Shared, client_id, shown_id
-from galaxia_calendar.google_home import ClientError as SharedClientError
-from galaxia_calendar.oauth import ClientError, SignIn, check_client
-from galaxia_calendar.providers import AuthError, OfflineError, Provider, ProviderError, SyncReset
-from galaxia_calendar.store import FAR_END, Store
-from galaxia_calendar.times import (UTC, at_midnight, from_ms, is_all_day, moment, ms, parse_given, said_span,
+from lighthouse_calendar import providers, recur
+from lighthouse_calendar.google_home import AutoSetup, Shared, client_id, shown_id
+from lighthouse_calendar.google_home import ClientError as SharedClientError
+from lighthouse_calendar.oauth import ClientError, SignIn, check_client
+from lighthouse_calendar.providers import AuthError, OfflineError, Provider, ProviderError, SyncReset
+from lighthouse_calendar.store import FAR_END, Store
+from lighthouse_calendar.times import (UTC, at_midnight, from_ms, is_all_day, moment, ms, parse_given, said_span,
                                     zone)
 
 CREDENTIALS = "credentials.json"   # what Calendar kept itself before the shared sign-in (google_home.py): moved
@@ -105,9 +105,9 @@ class Account:
 class Core:
     """What the backend keeps (module doc)."""
 
-    def __init__(self, galaxia, make_provider: Optional[Callable[[str, dict], Provider]] = None):
-        self.galaxia = galaxia
-        self.folder = galaxia.data.folder()
+    def __init__(self, lighthouse, make_provider: Optional[Callable[[str, dict], Provider]] = None):
+        self.lighthouse = lighthouse
+        self.folder = lighthouse.data.folder()
         self.store = Store(os.path.join(self.folder, "calendar.db"))
         self.kind = providers.chosen()
         self._make = make_provider
@@ -276,7 +276,7 @@ class Core:
         """The sample provider's two made-up accounts, work and personal, added once (the user may remove them)."""
         if self.store.get("sample_seeded"):
             return
-        from galaxia_calendar.sample import ACCOUNTS
+        from lighthouse_calendar.sample import ACCOUNTS
         for email, about in list(ACCOUNTS.items())[:2]:
             if email not in self.accts:
                 self._add_account(email, {"label": about["label"]})
@@ -321,20 +321,20 @@ class Core:
             self.remind()
             self.brief_due()
             self.send_waiting()
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
     def instances(self) -> List[Here]:
         try:
-            return [self.galaxia.at(i) for i in self.galaxia.instances.list()]
-        except GalaxiaError:
+            return [self.lighthouse.at(i) for i in self.lighthouse.instances.list()]
+        except LighthouseError:
             return []
 
     def tell_panels(self, message: dict) -> None:
         for here in self.instances():
             try:
                 here.panels.tell(message)
-            except GalaxiaError:
+            except LighthouseError:
                 pass
 
     # -- settings
@@ -434,7 +434,7 @@ class Core:
         """An account's sign-in, as the provider takes it: {client, token, refresh_token, expiry, scopes} -- the shared
         one (Calendar's own access token: none yet, refreshed on its first call), else (an account signed in while
         its address wasn't known) what Calendar keeps itself."""
-        from galaxia_calendar.google import SCOPES
+        from lighthouse_calendar.google import SCOPES
         if self.shared is not None and not email.startswith(PENDING):
             f = self.shared.account(email)
             client = self.shared.client_of(f) if f else None
@@ -469,7 +469,7 @@ class Core:
                 for here in self.instances():
                     try:
                         here.notices.clear(f"signin:{a.email}")
-                    except GalaxiaError:
+                    except LighthouseError:
                         pass
 
     def _lapsed(self, a: Account) -> None:
@@ -480,16 +480,16 @@ class Core:
                 here.notices.send("Calendar: sign in again", f"The Google sign-in for {a.said()} expired or was "
                                   "turned off. Sign in again to keep its calendars in sync.", f"signin:{a.email}",
                                   ["ag", "system"], {"signin": a.email})
-            except GalaxiaError:
+            except LighthouseError:
                 pass
 
     def _provider(self, email: str, saved: Optional[dict], keep: bool = True) -> Provider:
         if self._make is not None:
             return self._make(self.kind, {**(saved or {}), "email": email})
         if self.kind == "sample":
-            from galaxia_calendar.sample import Sample
+            from lighthouse_calendar.sample import Sample
             return Sample(self.folder, email)
-        from galaxia_calendar.google import Google, credentials_of
+        from lighthouse_calendar.google import Google, credentials_of
         return Google(credentials_of(saved), on_token=(lambda cr: self._keep_token(email, cr)) if keep else None)
 
     def connect(self, a: Account) -> None:
@@ -642,7 +642,7 @@ class Core:
         self.tell_panels({"kind": "accounts"})
 
     def _add_sample(self) -> dict:
-        from galaxia_calendar.sample import ACCOUNTS
+        from lighthouse_calendar.sample import ACCOUNTS
         email = next((e for e in ACCOUNTS if e not in self.accts), "")
         if not email:
             raise Refused("Every sample account is added already.")
@@ -711,14 +711,14 @@ class Core:
 
     def _home(self) -> str:
         try:
-            return self.galaxia.data.home()
-        except GalaxiaError:                              # (<home>/apps/calendar/data: the home three folders up)
+            return self.lighthouse.data.home()
+        except LighthouseError:                              # (<home>/apps/calendar/data: the home three folders up)
             return os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(self.folder))))
 
     def _open_shared(self) -> None:
         """The shared folder opened: Calendar's scopes registered for every sign-in to ask, and what Calendar kept
         itself before moved in."""
-        from galaxia_calendar.google import SCOPES
+        from lighthouse_calendar.google import SCOPES
         self.shared = Shared(self._home(), "calendar", SCOPES)
         self.shared.register()
         self.auto = AutoSetup(self.shared, "Calendar", "calendar_setup", self._setup_ask, self._setup_stop,
@@ -888,7 +888,7 @@ class Core:
         if got is not None:
             try:
                 got[0].agents.interrupt(got[1])
-            except GalaxiaError:
+            except LighthouseError:
                 pass
 
     # -- the sync
@@ -1323,7 +1323,7 @@ class Core:
             raise Refused(f"{acct.said()}: {exc}") from None
         except OfflineError as exc:
             self._set_status(acct, "offline", str(exc))
-            raise GalaxiaError(f"{exc}. Nothing was changed; try again when you're back online.") from None
+            raise LighthouseError(f"{exc}. Nothing was changed; try again when you're back online.") from None
         except ProviderError as exc:
             raise Invalid(str(exc)) from None
 
@@ -1566,7 +1566,7 @@ class Core:
             self._deletes.pop(token, None)
             try:
                 self.delete_now(occ, scope)
-            except GalaxiaError as exc:
+            except LighthouseError as exc:
                 self.tell_panels({"kind": "failed", "what": "delete", "message": str(exc), "id": occ["id"]})
                 self.tell_panels({"kind": "changed"})
         if wait <= 0:

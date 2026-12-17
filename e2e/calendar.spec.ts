@@ -1,11 +1,11 @@
-// The Calendar panel, on its own backend and the made-up sample calendar (GALAXIA_CALENDAR_PROVIDER=sample,
+// The Calendar panel, on its own backend and the made-up sample calendar (LIGHTHOUSE_CALENDAR_PROVIDER=sample,
 // playwright.config.ts): this week's meetings around the test platform's clock (Thursday 1 October 2026). Views by key,
 // an event's popover, creating by dragging, quick add, the editor, an agent's proposal accepted, deleting and undoing,
 // the command palette, the settings, and a narrow panel's 3 days.
 import type { FrameLocator, Page } from "@playwright/test";
-import { expect, test } from "./galaxia/test";
-import { GATHERER } from "./galaxia/home";
-import { kitLoaded, openApp } from "./galaxia/app-panels";
+import { expect, test } from "./lighthouse/test";
+import { GATHERER } from "./lighthouse/home";
+import { kitLoaded, openApp } from "./lighthouse/app-panels";
 
 async function opened(page: Page, size?: { width: number; height: number }) {
   if (size) await page.setViewportSize(size);

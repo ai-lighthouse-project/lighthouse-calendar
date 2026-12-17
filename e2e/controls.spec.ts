@@ -1,12 +1,12 @@
-// Every control of the Calendar panel, clicked in the browser on the sample calendar (GALAXIA_CALENDAR_PROVIDER=sample,
+// Every control of the Calendar panel, clicked in the browser on the sample calendar (LIGHTHOUSE_CALENDAR_PROVIDER=sample,
 // two made-up accounts: work and personal), each checked for what it says it does: in the panel, and in the backend's
 // state (its routes, read as the panel reads them). CONTROLS.md lists them, each with the test that covers it here or
 // in calendar.spec.ts. The sample is kept across the tests, and the engines, of one run: whatever a test changes it
 // puts back, and what it makes has a title of its own.
 import type { FrameLocator, Page } from "@playwright/test";
-import { expect, test } from "./galaxia/test";
-import { GATHERER } from "./galaxia/home";
-import { kitLoaded, openApp } from "./galaxia/app-panels";
+import { expect, test } from "./lighthouse/test";
+import { GATHERER } from "./lighthouse/home";
+import { kitLoaded, openApp } from "./lighthouse/app-panels";
 
 async function opened(page: Page, size?: { width: number; height: number }) {
   if (size) await page.setViewportSize(size);
@@ -1030,7 +1030,7 @@ test("asks with no answer yet: Ask again and Dismiss in the tray", async ({ page
   await api(panel, instance, "ask", { kind: "quick_add", text: "the thing with Sam" });
   await api(panel, instance, "ask", { kind: "find_time", text: "an hour with Ana" });
   await expect(tray.locator(".card.working")).toHaveCount(2);
-  // (GALAXIA_CALENDAR_ASK_STALE: 20 s, playwright.config.ts) -- then "No answer yet", nothing else telling the panel
+  // (LIGHTHOUSE_CALENDAR_ASK_STALE: 20 s, playwright.config.ts) -- then "No answer yet", nothing else telling the panel
   await expect(tray.getByText("No answer yet.")).toHaveCount(2, { timeout: 40_000 });
   const quick = tray.locator(".card", { hasText: "the thing with Sam" });
   await quick.getByRole("button", { name: "Ask again" }).click();

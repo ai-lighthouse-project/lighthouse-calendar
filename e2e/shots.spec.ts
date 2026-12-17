@@ -1,15 +1,15 @@
 // Screenshots of the panel on the sample calendar (its two accounts, work and personal), light and dark, wide and
 // narrow, and of the setup screen on Google (the fake's platform, playwright.config.ts) -- SHOTS=<folder> to take
 // them: for looking at, not asserted.
-import { expect, test } from "./galaxia/test";
-import { kitLoaded, openApp, pickTheme } from "./galaxia/app-panels";
-import { GATHERER } from "./galaxia/home";
+import { expect, test } from "./lighthouse/test";
+import { kitLoaded, openApp, pickTheme } from "./lighthouse/app-panels";
+import { GATHERER } from "./lighthouse/home";
 import type { Page } from "@playwright/test";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const pane = (page: Page) => page.locator("#top-row > .app-pane[data-app=calendar]");
-const PORT = Number(process.env.GALAXIA_E2E_PORT || 27950); // (playwright.config.ts's)
+const PORT = Number(process.env.LIGHTHOUSE_E2E_PORT || 27950); // (playwright.config.ts's)
 
 const DIR = process.env.SHOTS || "";
 test.skip(!DIR, "SHOTS names the folder for the screenshots");
@@ -44,7 +44,7 @@ const ID = "123-abc.apps.googleusercontent.com";
 const CLIENT = { installed: { client_id: ID, client_secret: "shot-secret", auth_uri: "https://accounts.google.com/o/oauth2/auth",
   token_uri: "http://127.0.0.1:9/token", redirect_uris: ["http://localhost"] } };
 const STATES: [string, () => void, boolean][] = [
-  ["found", () => writeFileSync(join(DOWNLOADS, "galaxia-google-client.json"), JSON.stringify(CLIENT)), false],
+  ["found", () => writeFileSync(join(DOWNLOADS, "lighthouse-google-client.json"), JSON.stringify(CLIENT)), false],
   ["kept", () => {
     mkdirSync(join(SHARED, "accounts"), { recursive: true });
     writeFileSync(join(SHARED, "client.json"), JSON.stringify(CLIENT), { mode: 0o600 });

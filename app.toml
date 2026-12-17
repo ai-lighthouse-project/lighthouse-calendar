@@ -1,5 +1,5 @@
 # The user's Google Calendar beside their agents: their calendars in a panel that looks and works like Google
-# Calendar (galaxia_calendar/backend.py, a plain program written with galaxia_app: a Python package, its dependencies
+# Calendar (lighthouse_calendar/backend.py, a plain program written with lighthouse_app: a Python package, its dependencies
 # google-auth and google-auth-oauthlib in pyproject.toml), kept in a local cache and synced every 30 seconds. Agents
 # working with it (access "task") read the calendar and PROPOSE events, changes and answers; only the user's click
 # writes to Google. Its own agent ("Calendar") does the AI features (quick add, finding a time, the daily brief) and
@@ -11,7 +11,7 @@ description = "your Google Calendar; agents find times, brief your day and propo
 instances = "one"
 access = "task"
 mark = "mark.svg"
-galaxia = "1.17"
+lighthouse = "1.31"
 instructions = """Calendar here is the user's own Google Calendar, shown in the platform's Calendar panel: one or more Google
 accounts (work and personal, say), every account's calendars in one grid. Times are in the user's time zone unless
 you give an offset; days are YYYY-MM-DD.
@@ -60,7 +60,7 @@ about = "The week holding a day: YYYY-MM-DD."
 name = "{app}"
 
 [backend]
-command = ["python", "-m", "galaxia_calendar.backend"]
+command = ["python", "-m", "lighthouse_calendar.backend"]
 
 [panel]
 entry = "panel/index.html"

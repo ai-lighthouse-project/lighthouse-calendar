@@ -1,12 +1,12 @@
-"""Calendar's backend: a plain program, run as its manifest says (`python -m galaxia_calendar.backend`, in the app's
-folder, on its own environment's Python: pyproject.toml). `setup(galaxia)` registers what it answers on the `galaxia`
-object (connect()'s, or a test's FakeGalaxia's), then `galaxia.run()` serves it.
+"""Calendar's backend: a plain program, run as its manifest says (`python -m lighthouse_calendar.backend`, in the app's
+folder, on its own environment's Python: pyproject.toml). `setup(lighthouse)` registers what it answers on the `lighthouse`
+object (connect()'s, or a test's FakeLighthouse's), then `lighthouse.run()` serves it.
 
-The user's Google Calendar (or the sample calendar: GALAXIA_CALENDAR_PROVIDER=sample) in a panel, kept in a local
+The user's Google Calendar (or the sample calendar: LIGHTHOUSE_CALENDAR_PROVIDER=sample) in a panel, kept in a local
 cache and synced about every 30 seconds while the platform runs (core.py), with AI done by agents that propose and
 never write (assist.py).
 
-Its panel's requests, each a route (the panel's galaxia.request; refusals by kind: Invalid 400, Refused 403,
+Its panel's requests, each a route (the panel's lighthouse.request; refusals by kind: Invalid 400, Refused 403,
 NotFound 404):
 
     GET  state                      {setup, accounts, settings, calendars, default_cal, tz, now, asks, proposals, agent,
@@ -53,31 +53,31 @@ NotFound 404):
 import os
 import time
 
-from galaxia_app import GalaxiaError, Invalid, ToolResult, connect
+from lighthouse_app import LighthouseError, Invalid, ToolResult, connect
 
-from galaxia_calendar.assist import Assist
-from galaxia_calendar.core import UNDO_WAIT, Core
-from galaxia_calendar.people import People
-from galaxia_calendar.times import at_midnight, from_ms, parse_day
+from lighthouse_calendar.assist import Assist
+from lighthouse_calendar.core import UNDO_WAIT, Core
+from lighthouse_calendar.people import People
+from lighthouse_calendar.times import at_midnight, from_ms, parse_day
 
 
 class Calendar(People, Assist, Core):    # (the hooks first: refresh_others; changed_by_others, answered_invite)
-    def __init__(self, galaxia, make_provider=None):
-        Core.__init__(self, galaxia, make_provider)
+    def __init__(self, lighthouse, make_provider=None):
+        Core.__init__(self, lighthouse, make_provider)
         self._assist_init()
         self._people_init()
 
     def state(self, instance) -> dict:
         try:
-            attached = self.galaxia.at(instance).agents.attached() if instance else []
-        except GalaxiaError:
+            attached = self.lighthouse.at(instance).agents.attached() if instance else []
+        except LighthouseError:
             attached = []
         return {"setup": self.setup(), "accounts": self.accounts_shown(), "settings": self.settings(),
                 "calendars": self.calendars(), "default_cal": self.default_cal(),
                 "tz": self.tz_name() or "UTC", "now": time.time(), "asks": self.asks_shown(),
                 "proposals": self.proposals_shown(), "attached": attached,
                 "agent": {"channel": self.own_channel(), "error": self.store.get("agent_error") or "",
-                          "held": os.environ.get("GALAXIA_CALENDAR_AGENTS", "").lower() == "held",
+                          "held": os.environ.get("LIGHTHOUSE_CALENDAR_AGENTS", "").lower() == "held",
                           "none": not self.instances() and not self.own_channel()},
                 "invitations": self.invitations()}
 
@@ -122,25 +122,25 @@ def _object(body) -> dict:
     return body
 
 
-def setup(galaxia, make_provider=None) -> Calendar:
-    """Calendar's handlers, registered on `galaxia` -> what it keeps (Calendar). `make_provider(kind, saved)`: a
+def setup(lighthouse, make_provider=None) -> Calendar:
+    """Calendar's handlers, registered on `lighthouse` -> what it keeps (Calendar). `make_provider(kind, saved)`: a
     test's own provider in place of Google's or the sample's."""
-    app = Calendar(galaxia, make_provider)
+    app = Calendar(lighthouse, make_provider)
 
-    @galaxia.instances.on_open
+    @lighthouse.instances.on_open
     def opened(here, args):
         return {"title": "Calendar"}
 
-    @galaxia.schedules.on("tick")
+    @lighthouse.schedules.on("tick")
     def tick(due):
         app.tick()
 
-    @galaxia.agents.on_attached
-    @galaxia.agents.on_detached
+    @lighthouse.agents.on_attached
+    @lighthouse.agents.on_detached
     def agents_changed(here, channel):
         try:
             here.panels.tell({"kind": "agents", "attached": here.agents.attached()})
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
     # -- its agents' tools
@@ -148,80 +148,80 @@ def setup(galaxia, make_provider=None) -> Calendar:
     def answer(fn):
         try:
             got = fn()
-        except GalaxiaError as exc:
+        except LighthouseError as exc:
             return ToolResult.error(str(exc))
         return got if isinstance(got, ToolResult) else ToolResult.text(str(got))
 
-    @galaxia.tools.handle("list")
+    @lighthouse.tools.handle("list")
     def list_tool(here, args, caller):
         return answer(lambda: app.list_tool(here.instance, args))
 
-    @galaxia.tools.handle("event")
+    @lighthouse.tools.handle("event")
     def event_tool(here, args, caller):
         return answer(lambda: app.event_tool(here.instance, args))
 
-    @galaxia.tools.handle("free")
+    @lighthouse.tools.handle("free")
     def free_tool(here, args, caller):
         return answer(lambda: app.free_tool(here.instance, args))
 
-    @galaxia.tools.handle("propose")
+    @lighthouse.tools.handle("propose")
     def propose_tool(here, args, caller):
         return answer(lambda: app.propose_tool(here, args, caller))
 
-    @galaxia.tools.handle("note")
+    @lighthouse.tools.handle("note")
     def note_tool(here, args, caller):
         return answer(lambda: app.note_tool(here, args, caller))
 
-    @galaxia.tools.handle("setup")
+    @lighthouse.tools.handle("setup")
     def setup_tool(here, args, caller):
         return answer(lambda: app.setup_tool(args))
 
     # -- its panel's requests (module doc)
 
-    @galaxia.requests.get("state")
+    @lighthouse.requests.get("state")
     def state(here, q):
         return app.state(here.instance)
 
-    @galaxia.requests.get("events")
+    @lighthouse.requests.get("events")
     def events(here, q):
         return app.events(q)
 
-    @galaxia.requests.get("event")
+    @lighthouse.requests.get("event")
     def event(here, q):
         o = app.find(q.get("id", ""), q.get("account") or None)
         return {"event": o, "note": app.store.note(f"prep:{o['id']}")}
 
-    @galaxia.requests.get("search")
+    @lighthouse.requests.get("search")
     def search(here, q):
         return {"events": app.search(q.get("q", ""))}
 
-    @galaxia.requests.get("people")
+    @lighthouse.requests.get("people")
     def people(here, q):
         return {"people": app.people(q.get("q", ""))}
 
-    @galaxia.requests.get("overlay")
+    @lighthouse.requests.get("overlay")
     def overlay(here, q):
         return app.overlay(q)
 
-    @galaxia.requests.post("keep")
+    @lighthouse.requests.post("keep")
     def keep(here, ask):
         ask = _object(ask)
         return app.keep_person(str(ask.get("email") or ""), str(ask.get("account") or "") or None)
 
-    @galaxia.requests.post("unsubscribe")
+    @lighthouse.requests.post("unsubscribe")
     def unsubscribe(here, ask):
         return app.remove_calendar(str(_object(ask).get("cal") or ""))
 
-    @galaxia.requests.get("brief")
+    @lighthouse.requests.get("brief")
     def brief(here, q):
         return app.brief(q.get("day", ""))
 
-    @galaxia.requests.post("view")
+    @lighthouse.requests.post("view")
     def view(here, ask):
         app.viewed(here.instance, _object(ask))
         return {"ok": True}
 
-    @galaxia.requests.post("create")
+    @lighthouse.requests.post("create")
     def create(here, ask):
         ask = _object(ask)
         occ = app.create(str(ask.get("cal") or ""), _object(ask.get("event")))
@@ -230,7 +230,7 @@ def setup(galaxia, make_provider=None) -> Calendar:
                                        "event": occ["id"]})
         return {"event": occ}
 
-    @galaxia.requests.post("update")
+    @lighthouse.requests.post("update")
     def update(here, ask):
         ask = _object(ask)
         occ = app.update(str(ask.get("id") or ""), _object(ask.get("event")), str(ask.get("scope") or "this"),
@@ -240,23 +240,23 @@ def setup(galaxia, make_provider=None) -> Calendar:
                                        "event": occ.get("id")})
         return {"event": occ}
 
-    @galaxia.requests.post("delete")
+    @lighthouse.requests.post("delete")
     def delete(here, ask):
         ask = _object(ask)
         return app.delete(str(ask.get("id") or ""), str(ask.get("scope") or "this"),
                           wait=0 if ask.get("now") else UNDO_WAIT, account=str(ask.get("account") or "") or None)
 
-    @galaxia.requests.post("undo_delete")
+    @lighthouse.requests.post("undo_delete")
     def undo_delete(here, ask):
         return {"undone": app.undo_delete(str(_object(ask).get("pending") or ""))}
 
-    @galaxia.requests.post("rsvp")
+    @lighthouse.requests.post("rsvp")
     def rsvp(here, ask):
         ask = _object(ask)
         return {"event": app.rsvp(str(ask.get("id") or ""), str(ask.get("response") or ""),
                                   str(ask.get("scope") or "this"), str(ask.get("account") or "") or None)}
 
-    @galaxia.requests.post("freebusy")
+    @lighthouse.requests.post("freebusy")
     def freebusy(here, ask):
         ask = _object(ask)
         emails = [app.resolve_guest(e) for e in ask.get("emails") or [] if str(e).strip()]
@@ -271,81 +271,81 @@ def setup(galaxia, make_provider=None) -> Calendar:
                                    int(ask.get("most") or 12), account=str(ask.get("account") or "") or None)
         return {**fb, "slots": [[s, e] for s, e in slots]}
 
-    @galaxia.requests.post("ask")
+    @lighthouse.requests.post("ask")
     def ask_agent(here, ask):
         ask = _object(ask)
         return {"ask": app.ask(str(ask.get("kind") or ""), ask, here)}
 
-    @galaxia.requests.post("tell")
+    @lighthouse.requests.post("tell")
     def tell(here, ask):
         return app.tell(_object(ask), here)
 
-    @galaxia.requests.post("drop_ask")
+    @lighthouse.requests.post("drop_ask")
     def drop_ask(here, ask):
         app.drop_ask(str(_object(ask).get("id") or ""))
         return {"ok": True}
 
-    @galaxia.requests.post("proposal")
+    @lighthouse.requests.post("proposal")
     def proposal(here, ask):
         return app.settle(here.instance, _object(ask))
 
-    @galaxia.requests.post("settings")
+    @lighthouse.requests.post("settings")
     def settings(here, ask):
         return {"settings": app.set_settings(_object(ask))}
 
-    @galaxia.requests.post("signin")
+    @lighthouse.requests.post("signin")
     def signin(here, ask):
         ask = _object(ask)
         return app.sign_in(ask.get("client"), str(ask.get("hint") or ""))
 
-    @galaxia.requests.post("cancel_signin")
+    @lighthouse.requests.post("cancel_signin")
     def cancel_signin(here, ask):
         return {"setup": app.cancel_sign_in()}
 
-    @galaxia.requests.post("account")
+    @lighthouse.requests.post("account")
     def account(here, ask):
         ask = _object(ask)
         return {"account": app.set_account(str(ask.get("email") or ""), ask.get("label"), ask.get("color"))}
 
-    @galaxia.requests.post("remove_account")
+    @lighthouse.requests.post("remove_account")
     def remove_account(here, ask):
         return {"setup": app.remove_account(str(_object(ask).get("email") or ""))}
 
-    @galaxia.requests.post("disconnect")
+    @lighthouse.requests.post("disconnect")
     def disconnect(here, ask):
         return {"setup": app.disconnect()}
 
-    @galaxia.requests.post("google/use_found")
+    @lighthouse.requests.post("google/use_found")
     def use_found(here, ask):
         ask = _object(ask)
         return app.use_found(str(ask.get("name") or ""), str(ask.get("where") or ""))
 
-    @galaxia.requests.post("google/auto")
+    @lighthouse.requests.post("google/auto")
     def auto_start(here, ask):
         return {"setup": app.auto_start(here)}
 
-    @galaxia.requests.post("google/auto/cancel")
+    @lighthouse.requests.post("google/auto/cancel")
     def auto_cancel(here, ask):
         app.need_auto().cancel()
         return {"setup": app.setup()}
 
-    @galaxia.requests.post("google/auto/answer")
+    @lighthouse.requests.post("google/auto/answer")
     def auto_answer(here, ask):
         return {"setup": app.auto_answer(_object(ask).get("addresses"))}
 
-    @galaxia.requests.post("google/auto/dismiss")
+    @lighthouse.requests.post("google/auto/dismiss")
     def auto_dismiss(here, ask):
         app.need_auto().dismiss()
         return {"setup": app.setup()}
 
-    @galaxia.requests.post("notified")
+    @lighthouse.requests.post("notified")
     def notified(here, ask):
         where = _object(ask).get("where") or {}
         if isinstance(where, dict) and where.get("event"):
             app.seen_event(str(where["event"]))
         return {"ok": True}
 
-    @galaxia.requests.post("sync")
+    @lighthouse.requests.post("sync")
     def sync_now(here, ask):
         app.sync()
         return {"setup": app.setup()}
@@ -358,7 +358,7 @@ __all__ = ["setup", "Calendar", "at_midnight"]
 
 
 if __name__ == "__main__":
-    galaxia = connect()
-    app = setup(galaxia)
-    galaxia.run()
+    lighthouse = connect()
+    app = setup(lighthouse)
+    lighthouse.run()
     app.stop()

@@ -8,11 +8,11 @@
 import type { FrameLocator, Page } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "./galaxia/test";
-import { GATHERER } from "./galaxia/home";
-import { kitLoaded, openApp } from "./galaxia/app-panels";
+import { expect, test } from "./lighthouse/test";
+import { GATHERER } from "./lighthouse/home";
+import { kitLoaded, openApp } from "./lighthouse/app-panels";
 
-const PORT = Number(process.env.GALAXIA_E2E_PORT || 27950); // (playwright.config.ts's)
+const PORT = Number(process.env.LIGHTHOUSE_E2E_PORT || 27950); // (playwright.config.ts's)
 const SITE = `http://127.0.0.1:${PORT + 1}`;
 const FAKE = `http://127.0.0.1:${PORT + 2}`;
 const DIR = process.env.CALENDAR_E2E_SETUP as string;

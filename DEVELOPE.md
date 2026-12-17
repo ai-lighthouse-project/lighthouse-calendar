@@ -41,7 +41,7 @@ writes on its own.
 - **Notifications:** reminders ("Design review in 10 min · Join"), invitations, and the daily brief.
 
 An app of [Lighthouse](https://github.com/ai-lighthouse-project/lighthouse) (`app.toml`: what it is, its tools, what it may do). Its
-backend is the Python package `galaxia_calendar` (`python -m galaxia_calendar.backend`), its panel `panel/`.
+backend is the Python package `lighthouse_calendar` (`python -m lighthouse_calendar.backend`), its panel `panel/`.
 
 ## Connecting to Google
 
@@ -92,19 +92,19 @@ account you removed back by itself. A sign-in that lapses is notified once.
 start, and keeps the old file as `credentials.moved.json`.
 
 The app keeps a local cache (`calendar.db`) and syncs about every 30 seconds while Lighthouse runs, by Google's sync
-tokens. Google is behind one provider interface (`galaxia_calendar/providers.py`), so another service can be added.
+tokens. Google is behind one provider interface (`lighthouse_calendar/providers.py`), so another service can be added.
 
 ## Trying it without Google
 
-`GALAXIA_CALENDAR_PROVIDER=sample` makes Calendar use made-up calendars placed around today, rich enough to show
+`LIGHTHOUSE_CALENDAR_PROVIDER=sample` makes Calendar use made-up calendars placed around today, rich enough to show
 every feature. There are two made-up accounts, work and personal, with a clash between them and a dinner both have.
 Add account adds a third. The work account's colleagues share more or less with it: Nina Patel her full calendar,
-Omar Haddad free/busy only, Lucia Ferraro nothing, and Kai Tanaka's free/busy calendar is in the list already. `GALAXIA_CALENDAR_AGENTS=held` keeps the AI's asks without starting an agent. Both are for
+Omar Haddad free/busy only, Lucia Ferraro nothing, and Kai Tanaka's free/busy calendar is in the list already. `LIGHTHOUSE_CALENDAR_AGENTS=held` keeps the AI's asks without starting an agent. Both are for
 trying the app and for its tests; the panel never offers them. On a scratch home:
 
 ```sh
-GALAXIA_CALENDAR_PROVIDER=sample GALAXIA_CALENDAR_AGENTS=held \
-  python -m galaxia.testing.serve --app . --port 4742 --home /tmp/cal-home
+LIGHTHOUSE_CALENDAR_PROVIDER=sample LIGHTHOUSE_CALENDAR_AGENTS=held \
+  python -m lighthouse.testing.serve --app . --port 4742 --home /tmp/cal-home
 ```
 
 ## Develop
@@ -114,7 +114,7 @@ pnpm through corepack):
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install "galaxia @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
+pip install "ai-lighthouse @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
 pip install -e .
 corepack pnpm install --frozen-lockfile
 corepack pnpm exec playwright install chromium firefox webkit
@@ -126,8 +126,8 @@ With the venv active:
 
 ```sh
 python -m unittest discover -s tests                                              # Python tests, on a fake Google
-python -m galaxia_app.conformance --app . -- python -m galaxia_calendar.backend   # the backend against the protocol
-python -m galaxia.testing.lint_panels                                             # the panel, linted
+python -m lighthouse_app.conformance --app . -- python -m lighthouse_calendar.backend   # the backend against the protocol
+python -m lighthouse.testing.lint_panels                                             # the panel, linted
 corepack pnpm test                                                                # the panel's own unit tests
 corepack pnpm e2e                                                                 # browser tests: Chromium, Firefox, WebKit
 ```
@@ -136,7 +136,7 @@ The Python tests run the real Google provider and sign-in against `tests/fake_go
 endpoint and Calendar API served on `127.0.0.1`. The fake serves several accounts. They never reach Google.
 
 The browser tests run three servers from `playwright.config.ts`:
-- a platform on the sample calendar (`GALAXIA_E2E_PORT`);
+- a platform on the sample calendar (`LIGHTHOUSE_E2E_PORT`);
 - the fake Google, run on its own (the port after next), which plays Google's consent page;
 - a second platform with Calendar on that fake Google (the port after).
 

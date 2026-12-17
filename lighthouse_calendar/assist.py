@@ -8,7 +8,7 @@ Calendar never writes to the calendar on an agent's behalf: an agent proposes; o
 or more accounts, what agents are told and read names the account of each event, and a proposal says which
 calendar of which account it will use.
 
-GALAXIA_CALENDAR_AGENTS=held (tests, scratch platforms): asks of its own agent are kept, never sent, so no agent is
+LIGHTHOUSE_CALENDAR_AGENTS=held (tests, scratch platforms): asks of its own agent are kept, never sent, so no agent is
 started."""
 
 import hashlib
@@ -21,17 +21,17 @@ import time
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 
-from galaxia_app import Busy, Caller, GalaxiaError, Here, Instance, Invalid, NotFound, Refused
+from lighthouse_app import Busy, Caller, LighthouseError, Here, Instance, Invalid, NotFound, Refused
 
-from galaxia_calendar.core import COLOR_NAMES, Account, span_words, split
-from galaxia_calendar.times import UTC, at_midnight, from_ms, moment, ms, parse_given, said_day, said_time
+from lighthouse_calendar.core import COLOR_NAMES, Account, span_words, split
+from lighthouse_calendar.times import UTC, at_midnight, from_ms, moment, ms, parse_given, said_day, said_time
 
 STREAM = "Calendar"
 AGENT_NAME = "Calendar"
-AGENTS_ENV = "GALAXIA_CALENDAR_AGENTS"
+AGENTS_ENV = "LIGHTHOUSE_CALENDAR_AGENTS"
 VIEW_SETTLE = 2.0          # seconds a view stays open before the attached agents are told of it
 ASK_STALE = 300.0          # seconds an ask of its own agent shows as working before "no answer yet"
-STALE_ENV = "GALAXIA_CALENDAR_ASK_STALE"   # (tests only: those seconds, shorter)
+STALE_ENV = "LIGHTHOUSE_CALENDAR_ASK_STALE"   # (tests only: those seconds, shorter)
 SEND_RETRY, SEND_TRIES = 60.0, 20
 NOTE_CHARS = 6000
 TELL_CHARS = 2000          # the most of the user's words a "Tell agent" box sends
@@ -49,7 +49,7 @@ PERMS = {"guests_can_modify": "guestsCanModify", "guests_can_invite": "guestsCan
 
 class Assist:
     def _assist_init(self) -> None:
-        self.held_asks: List[dict] = []          # (GALAXIA_CALENDAR_AGENTS=held: what would have been sent)
+        self.held_asks: List[dict] = []          # (LIGHTHOUSE_CALENDAR_AGENTS=held: what would have been sent)
         self._views: Dict[str, dict] = {}
         self._view_timers: Dict[str, threading.Timer] = {}
         self._view_told: Dict[str, tuple] = {}
@@ -79,9 +79,9 @@ class Assist:
         if instance is None:
             return None
         try:
-            if not self.galaxia.at(instance).panels.count():
+            if not self.lighthouse.at(instance).panels.count():
                 return None
-        except GalaxiaError:
+        except LighthouseError:
             return None
         return self._views.get(instance.id)
 
@@ -127,7 +127,7 @@ class Assist:
             text = f"The user opened {self._view_words(v)} in the Calendar panel"
         else:
             text = f"The user is looking at {self._view_words(v)} in the Calendar panel"
-        now, here = time.time(), self.galaxia.at(instance)
+        now, here = time.time(), self.lighthouse.at(instance)
         mine = self.own_channel()
         try:
             for ch in here.agents.attached():
@@ -135,7 +135,7 @@ class Assist:
                     continue                                # (its own agent: told what it's asked, not this)
                 here.agents.tell(text, channel=ch, source=STREAM, author="the user", timestamp=now,
                                  id=f"calendar-view:{instance.id}:{now:.6f}:{ch}")
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
     def open_ref(self, ref: str, instance: Optional[Instance]) -> str:
@@ -201,7 +201,7 @@ class Assist:
         for here in self.instances():
             try:
                 attached = here.agents.attached()
-            except GalaxiaError:
+            except LighthouseError:
                 continue
             for ch in attached:
                 if ch == own:
@@ -210,7 +210,7 @@ class Assist:
                     try:
                         here.agents.tell(f"{text}  [Calendar{where}]", channel=ch, source=STREAM, author=who,
                                          id=f"{k}:{ch}")
-                    except GalaxiaError:
+                    except LighthouseError:
                         pass
 
     def _when(self, e: Optional[dict]) -> str:
@@ -218,13 +218,13 @@ class Assist:
             return ""
         tz = self.tz()
         if e.get("recurrence"):
-            from galaxia_calendar import recur
+            from lighthouse_calendar import recur
             return recur.describe(e) or "repeating"
         try:
             s, en = moment(e["start"], tz), moment(e.get("end") or e["start"], tz)
         except (KeyError, ValueError):
             return ""
-        from galaxia_calendar.times import said_span
+        from lighthouse_calendar.times import said_span
         return said_span(s if "dateTime" in e["start"] else s.date(), en if "dateTime" in e["start"] else en.date(),
                          "date" in e["start"], tz)
 
@@ -237,7 +237,7 @@ class Assist:
                 here.notices.send(f"Invitation: {e.get('summary') or '(no title)'}",
                                   f"{who} · {self._when(e)}".strip(" ·"), f"invite:{e.get('id')}", show,
                                   {"event": e.get("id"), "cal": cal})
-            except GalaxiaError:
+            except LighthouseError:
                 pass
 
     def answered_invite(self, occ: dict) -> None:
@@ -256,7 +256,7 @@ class Assist:
         for here in self.instances()[:1]:
             try:
                 here.notices.clear(key)
-            except GalaxiaError:
+            except LighthouseError:
                 pass
         if key in noticed:
             noticed.pop(key, None)
@@ -304,7 +304,7 @@ class Assist:
                 for here in self.instances()[:1]:
                     try:
                         here.notices.send(title, text, key, show, {"event": o["id"], "cal": o["cal"]})
-                    except GalaxiaError:
+                    except LighthouseError:
                         pass
                 noticed = self.store.get("noticed") or {}
                 noticed[key] = o["end"]
@@ -331,7 +331,7 @@ class Assist:
             return
         try:
             self.ask("brief", {"day": day, "auto": True}, None)
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
     def day_facts(self, day: date, after: Optional[int] = None) -> Tuple[List[dict], List[dict]]:
@@ -383,7 +383,7 @@ class Assist:
 
     def _stretch(self, run: List[dict], tz) -> str:
         a, b = from_ms(run[0]["start"], tz), from_ms(max(x["end"] for x in run), tz)
-        from galaxia_calendar.times import said_time
+        from lighthouse_calendar.times import said_time
         return f"Back to back with no break: {said_time(a, tz)} - {said_time(b, tz)} ({len(run)} meetings)"
 
     # -- its own agent
@@ -399,7 +399,7 @@ class Assist:
                 try:
                     if a.get("channel") in i.agents.attached():
                         found.append(i)
-                except GalaxiaError:
+                except LighthouseError:
                     continue
             inst = next((i for i in found if i.instance.id == a.get("instance")), found[0] if found else None)
             if inst is not None:
@@ -416,7 +416,7 @@ class Assist:
         for i in self.instances():
             try:
                 rows = [r for r in i.agents.list() if r.get("channel")]
-            except GalaxiaError:
+            except LighthouseError:
                 continue
             if any("own" in r for r in rows):                       # (1.18) the platform says which are its own
                 own = next((r for r in rows if r.get("own")), None)
@@ -463,7 +463,7 @@ class Assist:
             with self._out_lock:
                 self._outbox.append([text, said, 0])
             return True
-        except GalaxiaError as exc:
+        except LighthouseError as exc:
             self.store.put("agent_error", f"couldn't reach the Calendar agent: {exc}")
             return False
 
@@ -481,7 +481,7 @@ class Assist:
                 if tries + 1 < SEND_TRIES:
                     with self._out_lock:
                         self._outbox.append([text, said, tries + 1])
-            except GalaxiaError:
+            except LighthouseError:
                 pass
 
     def _context(self, kind: str = "") -> str:
@@ -548,7 +548,7 @@ class Assist:
             self.store.set_ask(rec["id"], status="failed", done=time.time(),
                                error=self.store.get("agent_error") or "no Calendar agent could be started")
             self.tell_panels({"kind": "asks"})
-            raise GalaxiaError(self.store.get("agent_error") or "The Calendar agent couldn't be reached.")
+            raise LighthouseError(self.store.get("agent_error") or "The Calendar agent couldn't be reached.")
         self.store.put("agent_error", None)
         self.tell_panels({"kind": "asks"})
         return self.store.ask(rec["id"])
@@ -693,7 +693,7 @@ class Assist:
         if not self.tell_agent(text, said, instance):
             self.store.set_ask(rec["id"], status="failed", done=time.time(),
                                error=self.store.get("agent_error") or "no Calendar agent could be started")
-            raise GalaxiaError(self.store.get("agent_error") or "The Calendar agent couldn't be reached.")
+            raise LighthouseError(self.store.get("agent_error") or "The Calendar agent couldn't be reached.")
         self.store.put("agent_error", None)
         return {"ask": self.store.ask(rec["id"]), "channel": self.own_channel(),
                 "held": os.environ.get(AGENTS_ENV, "").lower() == "held"}
@@ -1319,7 +1319,7 @@ class Assist:
                 continue
             try:
                 return here.agents.state(p["by_channel"]).get("name") or "An agent"
-            except GalaxiaError:
+            except LighthouseError:
                 return "An agent"
         return "An agent"
 
@@ -1335,7 +1335,7 @@ class Assist:
             p = self.store.set_proposal(p["id"], status="discarded", done=time.time())
             self._tell_proposer(p, f"The user declined your Calendar proposal {p['id']} "
                                    f"({p['action']} \"{self.proposal_title(p)}\"); nothing was changed.")
-            self._record(self.galaxia.at(instance), "calendar.settled", {"proposal": p["id"], "outcome": "discarded"})
+            self._record(self.lighthouse.at(instance), "calendar.settled", {"proposal": p["id"], "outcome": "discarded"})
             self.tell_panels({"kind": "proposals"})
             return {"proposal": p}
         if action == "accept":
@@ -1345,7 +1345,7 @@ class Assist:
             when = f", {span_words(occ, tz)}" if occ and p["action"] in ("create", "change") else ""
             self._tell_proposer(p, f"The user accepted your Calendar proposal {p['id']}: \"{self.proposal_title(p)}\" "
                                    f"{done}{when}" + (f" [event {occ['id']}]" if occ and occ.get("id") else "") + ".")
-            self._record(self.galaxia.at(instance), "calendar.settled", {"proposal": p["id"], "outcome": "accepted"})
+            self._record(self.lighthouse.at(instance), "calendar.settled", {"proposal": p["id"], "outcome": "accepted"})
             self._siblings_done(p)
             self.tell_panels({"kind": "proposals"})
             return {"proposal": p, "event": occ}
@@ -1363,7 +1363,7 @@ class Assist:
             self._tell_proposer(p, (f"The user changed your Calendar proposal {p['id']} and saved it: {what}"
                                     if changed else f"The user accepted your Calendar proposal {p['id']}: {what}")
                                 + (f" [event {occ['id']}]" if occ else "") + ".")
-            self._record(self.galaxia.at(instance), "calendar.settled", {"proposal": p["id"], "outcome": status})
+            self._record(self.lighthouse.at(instance), "calendar.settled", {"proposal": p["id"], "outcome": status})
             self._siblings_done(p)
             self.tell_panels({"kind": "proposals"})
             return {"proposal": p, "event": occ}
@@ -1403,7 +1403,7 @@ class Assist:
             if here.instance.gatherer == p.get("gatherer"):
                 try:
                     here.agents.tell(text, channel=p["by_channel"], source=STREAM, author="the user")
-                except GalaxiaError:
+                except LighthouseError:
                     pass
                 return
 
@@ -1437,7 +1437,7 @@ class Assist:
                 for i in self.instances()[:1]:
                     try:
                         i.notices.send(f"Your day · {said_day(day)}", first, "brief", show, {"day": day.isoformat()})
-                    except GalaxiaError:
+                    except LighthouseError:
                         pass
             return f"Saved the brief for {said_day(day)}: it shows at the top of the user's Day and Week views."
         if not aid or self.store.ask(aid) is None:
@@ -1449,7 +1449,7 @@ class Assist:
     def _record(self, here: Here, kind: str, payload: dict, channel: Optional[str] = None) -> None:
         try:
             here.events.insert([{"type": kind, "payload": payload}], channel=channel or None)
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
 

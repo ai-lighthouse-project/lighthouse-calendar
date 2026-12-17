@@ -4,7 +4,7 @@ sign-in asking for both apps' scopes; an account Mail signed in taken up with no
 offered and connected with one click (an incremental consent); removing one keeps it for Mail (and Calendar doesn't
 take it up again), the last app's removal revokes it; Mail's sign-in from before needing one consent here; a client
 file found in the downloads used with one click; "Set it up for me" with its agent's asks held
-(GALAXIA_CALENDAR_AGENTS=held); a lapsed sign-in notified."""
+(LIGHTHOUSE_CALENDAR_AGENTS=held); a lapsed sign-in notified."""
 import json
 import os
 import shutil
@@ -15,12 +15,12 @@ from unittest import mock
 from urllib.parse import parse_qs, urlparse
 from urllib.request import urlopen
 
-from galaxia_app.testing import FakeGalaxia
+from lighthouse_app.testing import FakeLighthouse
 
 from fake_google import ME, FakeGoogle
-from galaxia_calendar import backend as be
-from galaxia_calendar import google_home as gh
-from galaxia_calendar.google import SCOPES as CAL
+from lighthouse_calendar import backend as be
+from lighthouse_calendar import google_home as gh
+from lighthouse_calendar.google import SCOPES as CAL
 
 FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIL = ["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapis.com/auth/gmail.compose",
@@ -48,8 +48,8 @@ class Shared(unittest.TestCase):
         os.makedirs(self.data)
         self.downloads = tempfile.mkdtemp(prefix="cal-dl-")
         self.addCleanup(shutil.rmtree, self.downloads, True)
-        env = mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_GOOGLE": self.g.origin, "GALAXIA_CALENDAR_PROVIDER": "",
-                                           "GALAXIA_CALENDAR_AGENTS": "held" if self.held else "",
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_GOOGLE": self.g.origin, "LIGHTHOUSE_CALENDAR_PROVIDER": "",
+                                           "LIGHTHOUSE_CALENDAR_AGENTS": "held" if self.held else "",
                                            "OAUTHLIB_INSECURE_TRANSPORT": "1", gh.DOWNLOADS_ENV: self.downloads})
         env.start()
         self.addCleanup(env.stop)
@@ -58,7 +58,7 @@ class Shared(unittest.TestCase):
 
     def start(self):
         made = []
-        self.fake = FakeGalaxia(lambda g: made.append(be.setup(g)), folder=FOLDER, data=self.data, home=self.home)
+        self.fake = FakeLighthouse(lambda g: made.append(be.setup(g)), folder=FOLDER, data=self.data, home=self.home)
         self.app = made[0]
         self.addCleanup(self.fake.close)
         self.addCleanup(self.app.stop)

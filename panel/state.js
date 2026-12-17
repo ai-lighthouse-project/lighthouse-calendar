@@ -1,4 +1,4 @@
-// What the panel's modules share: the panel kit's `galaxia` (G), what the panel holds (S), the actions each module
+// What the panel's modules share: the panel kit's `lighthouse` (G), what the panel holds (S), the actions each module
 // adds (A), and small helpers. Every text a user, an agent or Google wrote is drawn as text (el's children), never as
 // markup.
 import { dayOf, minutesOf, zoned } from "./tz.js";
@@ -11,13 +11,13 @@ export const S = {
   pending: new Map(),     // optimistic changes not yet confirmed: id -> {start, end, day0, day1, all_day} | {gone}
 };
 export const A = {};       // actions, added by the modules: render, load, openPop, closePop, openEditor, go, ...
-export const G = { galaxia: null };
+export const G = { lighthouse: null };
 
 export const el = (...a) => window.agKit.el(...a);
 export const $ = (id) => document.getElementById(id);
 
-export const get = (path, query) => G.galaxia.request(query ? `${path}?${new URLSearchParams(query)}` : path);
-export const post = (path, body) => G.galaxia.request(path, body || {});
+export const get = (path, query) => G.lighthouse.request(query ? `${path}?${new URLSearchParams(query)}` : path);
+export const post = (path, body) => G.lighthouse.request(path, body || {});
 
 export const keep = {
   get(k, d) {
@@ -65,7 +65,7 @@ export const SVG = {
 
 /** Lighthouse's mark, where AI is shown: its own picture, at the size of the line it sits in (never recoloured). */
 export function mark(size = 16, cls = "") {
-  return el("img", { src: "galaxia.svg", class: `gx${cls ? ` ${cls}` : ""}`, width: String(size), height: String(size),
+  return el("img", { src: "lighthouse.svg", class: `gx${cls ? ` ${cls}` : ""}`, width: String(size), height: String(size),
     alt: "", "aria-hidden": "true", draggable: "false" });
 }
 

@@ -3,8 +3,8 @@
 // calendar in the list already. "Search for people" with its suggestions, each sharing level on the grid, Keep and
 // Remove from list, and the busy blocks with their popover. SHOTS=<folder>: screenshots too (not asserted).
 import type { FrameLocator, Page } from "@playwright/test";
-import { expect, test } from "./galaxia/test";
-import { kitLoaded, openApp, pickTheme } from "./galaxia/app-panels";
+import { expect, test } from "./lighthouse/test";
+import { kitLoaded, openApp, pickTheme } from "./lighthouse/app-panels";
 
 const NINA = "nina.patel@example.com", OMAR = "omar.haddad@example.com", LUCIA = "lucia.ferraro@example.com";
 

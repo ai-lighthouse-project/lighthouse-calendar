@@ -1,12 +1,12 @@
-"""Calendar against a real platform (galaxia.testing): its backend a process of its own, on the sample calendar
-(GALAXIA_CALENDAR_PROVIDER=sample) with asks of its own agent held (GALAXIA_CALENDAR_AGENTS=held: nothing started) --
+"""Calendar against a real platform (lighthouse.testing): its backend a process of its own, on the sample calendar
+(LIGHTHOUSE_CALENDAR_PROVIDER=sample) with asks of its own agent held (LIGHTHOUSE_CALENDAR_AGENTS=held: nothing started) --
 its state read from its panel's route, an agent's proposal told to its panels and accepted, the app's events in the
 group, and the "tick" schedule run by the platform."""
 import os
 import unittest
 import unittest.mock
 
-from galaxia.testing import NOW, HomeBase, Panel, Platform, until
+from lighthouse.testing import NOW, HomeBase, Panel, Platform, until
 
 FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,7 +14,7 @@ FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class PlatformTest(HomeBase):
     def setUp(self):
         super().setUp()
-        env = unittest.mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_PROVIDER": "sample", "GALAXIA_CALENDAR_AGENTS": "held"})
+        env = unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_PROVIDER": "sample", "LIGHTHOUSE_CALENDAR_AGENTS": "held"})
         env.start()
         self.addCleanup(env.stop)
         self.d = Platform(apps=[FOLDER]).within(self)
@@ -64,7 +64,7 @@ class OwnAgentTest(HomeBase):
 
     def setUp(self):
         super().setUp()
-        env = unittest.mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_PROVIDER": "sample", "GALAXIA_CALENDAR_AGENTS": ""})
+        env = unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_PROVIDER": "sample", "LIGHTHOUSE_CALENDAR_AGENTS": ""})
         env.start()
         self.addCleanup(env.stop)
         self.d = Platform(apps=[FOLDER]).within(self)

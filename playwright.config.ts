@@ -1,8 +1,8 @@
-// Calendar's browser tests, as an app's own repository runs them (galaxia/testing/README.md): a platform of an
+// Calendar's browser tests, as an app's own repository runs them (lighthouse/testing/README.md): a platform of an
 // installed Lighthouse, on its test home, with this folder installed as an app and no other (`serve --app .`), and
-// Lighthouse's Playwright helpers linked in at e2e/galaxia (`e2e_path --link`). GALAXIA_PYTHON: the Python Lighthouse is
-// installed in (default python3); GALAXIA_E2E_PORT: the platform's port. The calendar is the made-up sample one
-// (GALAXIA_CALENDAR_PROVIDER=sample), and asks of the app's own agent are kept, never sent (GALAXIA_CALENDAR_AGENTS=held):
+// Lighthouse's Playwright helpers linked in at e2e/lighthouse (`e2e_path --link`). LIGHTHOUSE_PYTHON: the Python Lighthouse is
+// installed in (default python3); LIGHTHOUSE_E2E_PORT: the platform's port. The calendar is the made-up sample one
+// (LIGHTHOUSE_CALENDAR_PROVIDER=sample), and asks of the app's own agent are kept, never sent (LIGHTHOUSE_CALENDAR_AGENTS=held):
 // the test home has no agent to answer them, and none is started.
 //
 // A second platform, at the port after, runs Calendar on Google -- a fake Google (tests/fake_google.py, at the port
@@ -16,23 +16,23 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const PYTHON = process.env.GALAXIA_PYTHON || "python3";
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "python3";
 // Its default ports (PORT to PORT + 2) are below the ports a system hands out itself (Linux's 32768-60999, macOS's
 // and Windows' 49152-65535), where one the platform takes for an app's panel could be one first, and no other app's
-// tests use them (galaxia/testing/README.md, "Browser tests").
-const PORT = Number(process.env.GALAXIA_E2E_PORT || 27950);
+// tests use them (lighthouse/testing/README.md, "Browser tests").
+const PORT = Number(process.env.LIGHTHOUSE_E2E_PORT || 27950);
 const GOOGLE_PORT = PORT + 1; // Calendar on the fake Google (e2e/google.spec.ts reads the same)
 const FAKE_PORT = PORT + 2; // the fake Google
-process.env.GALAXIA_CALENDAR_PROVIDER = process.env.CALENDAR_E2E_PROVIDER || "sample"; // ("google": its setup screen)
-process.env.GALAXIA_CALENDAR_AGENTS = "held";
-process.env.GALAXIA_CALENDAR_ASK_STALE = "20"; // an ask unanswered shows "No answer yet" after 20 s, not 5 minutes
-delete process.env.GALAXIA_CALENDAR_GOOGLE; // never a fake's left over
+process.env.LIGHTHOUSE_CALENDAR_PROVIDER = process.env.CALENDAR_E2E_PROVIDER || "sample"; // ("google": its setup screen)
+process.env.LIGHTHOUSE_CALENDAR_AGENTS = "held";
+process.env.LIGHTHOUSE_CALENDAR_ASK_STALE = "20"; // an ask unanswered shows "No answer yet" after 20 s, not 5 minutes
+delete process.env.LIGHTHOUSE_CALENDAR_GOOGLE; // never a fake's left over
 if (!process.env.CALENDAR_E2E_SETUP) {        // (the runner's: its workers are given the same, in their environment)
   process.env.CALENDAR_E2E_SETUP = mkdtempSync(join(tmpdir(), "calendar-e2e-"));
   mkdirSync(join(process.env.CALENDAR_E2E_SETUP, "downloads"));
 }
-process.env.GALAXIA_GOOGLE_DOWNLOADS = join(process.env.CALENDAR_E2E_SETUP, "downloads");   // (never the user's own)
-execFileSync(PYTHON, ["-m", "galaxia.testing.e2e_path", "--link", "e2e/galaxia"]);
+process.env.LIGHTHOUSE_GOOGLE_DOWNLOADS = join(process.env.CALENDAR_E2E_SETUP, "downloads");   // (never the user's own)
+execFileSync(PYTHON, ["-m", "lighthouse.testing.e2e_path", "--link", "e2e/lighthouse"]);
 
 const USE = {
   baseURL: `http://127.0.0.1:${PORT}`,
@@ -56,9 +56,9 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `${PYTHON} -m galaxia.testing.serve --app . --port ${PORT}`,
+      command: `${PYTHON} -m lighthouse.testing.serve --app . --port ${PORT}`,
       url: `http://127.0.0.1:${PORT}/api/home`,
-      reuseExistingServer: !!process.env.GALAXIA_E2E_REUSE, // (a platform already serving there: screenshots while developing)
+      reuseExistingServer: !!process.env.LIGHTHOUSE_E2E_REUSE, // (a platform already serving there: screenshots while developing)
       timeout: 120_000,
       stdout: "ignore",
       stderr: "pipe",
@@ -66,19 +66,19 @@ export default defineConfig({
     {
       command: `${PYTHON} tests/fake_google.py --port ${FAKE_PORT}`,
       url: `http://127.0.0.1:${FAKE_PORT}/_fake/client`,
-      reuseExistingServer: !!process.env.GALAXIA_E2E_REUSE,
+      reuseExistingServer: !!process.env.LIGHTHOUSE_E2E_REUSE,
       timeout: 30_000,
       stdout: "ignore",
       stderr: "pipe",
     },
     {
-      command: `${PYTHON} -m galaxia.testing.serve --app . --port ${GOOGLE_PORT} --home ${join(process.env.CALENDAR_E2E_SETUP, "home")}`,
+      command: `${PYTHON} -m lighthouse.testing.serve --app . --port ${GOOGLE_PORT} --home ${join(process.env.CALENDAR_E2E_SETUP, "home")}`,
       url: `http://127.0.0.1:${GOOGLE_PORT}/api/home`,
-      reuseExistingServer: !!process.env.GALAXIA_E2E_REUSE,
+      reuseExistingServer: !!process.env.LIGHTHOUSE_E2E_REUSE,
       timeout: 120_000,
       stdout: "ignore",
       stderr: "pipe",
-      env: { GALAXIA_CALENDAR_PROVIDER: "google", GALAXIA_CALENDAR_GOOGLE: `http://127.0.0.1:${FAKE_PORT}`,
+      env: { LIGHTHOUSE_CALENDAR_PROVIDER: "google", LIGHTHOUSE_CALENDAR_GOOGLE: `http://127.0.0.1:${FAKE_PORT}`,
         OAUTHLIB_INSECURE_TRANSPORT: "1" },
     },
   ],

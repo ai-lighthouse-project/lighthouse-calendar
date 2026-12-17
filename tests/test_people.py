@@ -10,13 +10,13 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-from galaxia_app.testing import FakeGalaxia
+from lighthouse_app.testing import FakeLighthouse
 
 from fake_google import ME, TEAM
-from galaxia_calendar import backend as be
-from galaxia_calendar import people
-from galaxia_calendar.sample import COLLEAGUES, KAI, LUCIA, NINA, OMAR, Sample
-from galaxia_calendar.times import ms
+from lighthouse_calendar import backend as be
+from lighthouse_calendar import people
+from lighthouse_calendar.sample import COLLEAGUES, KAI, LUCIA, NINA, OMAR, Sample
+from lighthouse_calendar.times import ms
 from test_calendar import FOLDER, NY, Host, at, until
 
 NINA_G, OMAR_G, LUCIA_G, KAI_G = "nina@example.com", "omar@example.com", "lucia@example.com", "kai@example.com"
@@ -207,7 +207,7 @@ class SampleColleaguesTest(unittest.TestCase):
         fb = s.freebusy([OMAR, LUCIA, KAI], now, now + 7 * 86400000)
         self.assertTrue(fb[OMAR]["busy"] and fb[KAI]["busy"])
         self.assertEqual(fb[LUCIA]["error"], "not found")
-        from galaxia_calendar.providers import NotShared
+        from lighthouse_calendar.providers import NotShared
         for who in (OMAR, LUCIA):
             with self.assertRaises(NotShared):
                 s.read(who, now, now + 86400000)
@@ -228,9 +228,9 @@ class SampleColleaguesTest(unittest.TestCase):
     def test_on_the_backend_the_colleagues_are_suggested_and_read(self):
         data = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, data, True)
-        with mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_PROVIDER": "sample", "GALAXIA_CALENDAR_AGENTS": "held"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_PROVIDER": "sample", "LIGHTHOUSE_CALENDAR_AGENTS": "held"}):
             made = []
-            fake = FakeGalaxia(lambda g: made.append(be.setup(g)), folder=FOLDER, data=data)
+            fake = FakeLighthouse(lambda g: made.append(be.setup(g)), folder=FOLDER, data=data)
             self.addCleanup(fake.close)
             self.addCleanup(made[0].stop)
             inst = fake.open()

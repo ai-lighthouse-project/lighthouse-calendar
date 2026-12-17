@@ -449,7 +449,7 @@ def _seeded(port: int) -> "FakeGoogle":
     g.port = port
     g.add_account(OTHER, "Dana at home")
     try:                                    # the browser tests' clock (the platform's, held), else now
-        from galaxia.testing.home import NOW
+        from lighthouse.testing.home import NOW
         now = datetime.fromtimestamp(NOW, timezone.utc).replace(minute=0, second=0, microsecond=0)
     except ImportError:
         now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)

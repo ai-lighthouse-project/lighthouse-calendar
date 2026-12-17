@@ -6,9 +6,9 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-from galaxia_calendar import assist
-from galaxia_calendar.assist import EVENTS_SAID, _long_day
-from galaxia_calendar.times import said_day
+from lighthouse_calendar import assist
+from lighthouse_calendar.assist import EVENTS_SAID, _long_day
+from lighthouse_calendar.times import said_day
 from test_calendar import ME, Host, at, until
 
 
@@ -17,7 +17,7 @@ class At:
 
     def __init__(self, when):
         self.when = when
-        self.p = mock.patch("galaxia_calendar.assist.datetime")
+        self.p = mock.patch("lighthouse_calendar.assist.datetime")
 
     def __enter__(self):
         dt = self.p.start()

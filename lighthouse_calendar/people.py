@@ -20,12 +20,12 @@ import time
 from datetime import datetime, timedelta
 from typing import Callable, Dict, List, Optional, Tuple
 
-from galaxia_app import GalaxiaError, Invalid, NotFound, Refused
+from lighthouse_app import LighthouseError, Invalid, NotFound, Refused
 
-from galaxia_calendar.assist import _end_of, _start_of
-from galaxia_calendar.core import PENDING, Account, ckey, span_words, split
-from galaxia_calendar.providers import AuthError, NotShared, OfflineError, ProviderError
-from galaxia_calendar.times import at_midnight, from_ms, moment, ms, said_day
+from lighthouse_calendar.assist import _end_of, _start_of
+from lighthouse_calendar.core import PENDING, Account, ckey, span_words, split
+from lighthouse_calendar.providers import AuthError, NotShared, OfflineError, ProviderError
+from lighthouse_calendar.times import at_midnight, from_ms, moment, ms, said_day
 
 BUSY_FRESH = 300.0         # seconds what was fetched of someone's calendar is used before it's asked again
 MARGIN_DAYS = 7            # days fetched each side of the range shown: the next week needs no call
@@ -251,7 +251,7 @@ class People:
         for who in whos:
             try:
                 people.append(self.look(who, t0, t1, str(q.get("account") or "") or None))
-            except GalaxiaError as exc:
+            except LighthouseError as exc:
                 people.append({"email": who, "name": who, "access": "unknown", "events": [], "busy": [], "kept": "",
                                "error": str(exc), "account": "", "account_said": "", "at": 0})
         return {"busy": [{"cal": k, **v} for k, v in busy.items()], "people": people}
@@ -263,7 +263,7 @@ class People:
             return
         try:
             got = self.busy_blocks(*self._shown_range)
-        except GalaxiaError:
+        except LighthouseError:
             return
         said = json.dumps({k: v["busy"] for k, v in sorted(got.items())})
         if said != self._others_said:
@@ -277,7 +277,7 @@ class People:
             try:
                 if here.panels.count():
                     return True
-            except GalaxiaError:
+            except LighthouseError:
                 continue
         return False
 
@@ -299,7 +299,7 @@ class People:
             self._set_status(a, "expired", str(exc))
             raise Refused(f"{a.said()}: {exc}") from None
         except OfflineError as exc:
-            raise GalaxiaError(f"{exc}. Nothing was changed; try again when you're back online.") from None
+            raise LighthouseError(f"{exc}. Nothing was changed; try again when you're back online.") from None
         except ProviderError as exc:
             raise Invalid(str(exc)) from None
         key = ckey(a.email, entry.get("id") or email)
@@ -332,7 +332,7 @@ class People:
             self._set_status(a, "expired", str(exc))
             raise Refused(f"{a.said()}: {exc}") from None
         except OfflineError as exc:
-            raise GalaxiaError(f"{exc}. Nothing was changed; try again when you're back online.") from None
+            raise LighthouseError(f"{exc}. Nothing was changed; try again when you're back online.") from None
         except ProviderError as exc:
             raise Invalid(str(exc)) from None
         rest = [{k: v for k, v in x.items() if k != "_key"} for x in self.store.calendars(a.email)

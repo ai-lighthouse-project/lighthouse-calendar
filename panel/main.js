@@ -1,6 +1,6 @@
-// The Calendar panel: Google Calendar's views, events and editor, on the app's backend (galaxia_calendar/backend.py),
-// with AI done by agents that propose and never write. It connects with the panel kit (Galaxia.connect()), reads the
-// backend's routes (galaxia.request), and follows what the backend tells it (ui.onMessage). Keys act only when focus
+// The Calendar panel: Google Calendar's views, events and editor, on the app's backend (lighthouse_calendar/backend.py),
+// with AI done by agents that propose and never write. It connects with the panel kit (Lighthouse.connect()), reads the
+// backend's routes (lighthouse.request), and follows what the backend tells it (ui.onMessage). Keys act only when focus
 // isn't in a text field; Esc and ⌘ keys it doesn't use go on to the page.
 import { A, G, S, $, at, failed, get, icon, keep, mark, now, post, toast, today } from "./state.js";
 import { addDays, dayOf } from "./tz.js";
@@ -11,9 +11,9 @@ import "./ai.js";
 import "./people.js";
 import { drawBar, drawSide, openPalette, openSettings, openViewMenu, toggleSide } from "./side.js";
 
-const galaxia = await Galaxia.connect();
-G.galaxia = galaxia;
-A.galaxia = () => galaxia;
+const lighthouse = await Lighthouse.connect();
+G.lighthouse = lighthouse;
+A.lighthouse = () => lighthouse;
 S.view = keep.get("view", "week");
 
 // -- what the panel loads
@@ -323,7 +323,7 @@ document.addEventListener("pointerdown", (e) => {
 
 // -- what the backend tells the panel
 
-galaxia.ui.onMessage((m) => {
+lighthouse.ui.onMessage((m) => {
   if (!m || typeof m !== "object") return;
   if (m.kind === "status") {
     const was = S.setup && S.setup.status;
@@ -344,13 +344,13 @@ galaxia.ui.onMessage((m) => {
   else if (m.kind === "failed") { toast(`Couldn't ${m.what}: ${m.message}`); load(); }
 });
 
-galaxia.links.onOpen(async (form, values) => {
+lighthouse.links.onOpen(async (form, values) => {
   if (form === "event/<id>") return openEventById(values.id);
   if (form === "day/<day>" && /^\d{4}-\d{2}-\d{2}$/.test(values.day)) return go(values.day, "day");
   if (form === "week/<day>" && /^\d{4}-\d{2}-\d{2}$/.test(values.day)) return go(values.day, "week");
 });
 
-galaxia.notices.onOpen(async (where) => {
+lighthouse.notices.onOpen(async (where) => {
   post("notified", { where: where || {} }).catch(() => {});
   if (where && where.event) return openEventById(where.event);
   if (where && where.day) return go(where.day, S.view === "month" || S.view === "schedule" ? "day" : null);
@@ -359,12 +359,12 @@ galaxia.notices.onOpen(async (where) => {
 
 // -- the compact (minimized) form
 
-galaxia.ui.mode((mode) => {
+lighthouse.ui.mode((mode) => {
   S.mode = mode;
   const compact = mode === "compact";
   document.body.classList.toggle("is-compact", compact);
   $("compact").hidden = !compact;
-  if (compact) { loadUpcoming(); galaxia.ui.compactHeight(40).catch(() => {}); }
+  if (compact) { loadUpcoming(); lighthouse.ui.compactHeight(40).catch(() => {}); }
 });
 
 // -- size: a narrow panel draws 3 days for a week, and the side column over the grid

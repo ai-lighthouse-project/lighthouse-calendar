@@ -462,9 +462,9 @@ function pressAllDay(ev) {
   });
 }
 
-/** galaxia.ui.followPress (ends however the press ends), or plain listeners where the kit has none. */
+/** lighthouse.ui.followPress (ends however the press ends), or plain listeners where the kit has none. */
 function G_follow(node, ev, on) {
-  const g = A.galaxia();
+  const g = A.lighthouse();
   if (g && g.ui && g.ui.followPress) return g.ui.followPress(node, ev, on);
   const move = (m) => on.move && on.move(m);
   const up = (u) => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); on.end(u); };

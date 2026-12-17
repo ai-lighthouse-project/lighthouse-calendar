@@ -1,6 +1,6 @@
 """Calendar's Python tests: the recurrence rules, the cache, the Google provider and sign-in against a fake Google
 (fake_google.py: OAuth's token endpoint and the Calendar API over HTTP, in this process -- never Google's servers), the
-sample calendar, and the backend through galaxia_app's FakeGalaxia: its routes, every tool, the agents' proposals
+sample calendar, and the backend through lighthouse_app's FakeLighthouse: its routes, every tool, the agents' proposals
 (proposed -> the user accepts, edits or discards -> the agent told), its own agent's asks, reminders, invitations and
 what agents are told of changes made by others."""
 import json
@@ -15,20 +15,20 @@ from unittest import mock
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
-from galaxia_app import Busy
-from galaxia_app.calls import HereAgents
-from galaxia_app.manifest import load
-from galaxia_app.testing import FakeGalaxia
+from lighthouse_app import Busy
+from lighthouse_app.calls import HereAgents
+from lighthouse_app.manifest import load
+from lighthouse_app.testing import FakeLighthouse
 
 from fake_google import ME, OTHER, TEAM, FakeGoogle
-from galaxia_calendar import backend as be
-from galaxia_calendar import assist, recur
-from galaxia_calendar.google import Google, credentials_of
-from galaxia_calendar.oauth import ClientError, SignIn, check_client
-from galaxia_calendar.providers import AuthError, OfflineError, SyncReset
-from galaxia_calendar.sample import HOME, Sample
-from galaxia_calendar.store import Store
-from galaxia_calendar.times import UTC, ms
+from lighthouse_calendar import backend as be
+from lighthouse_calendar import assist, recur
+from lighthouse_calendar.google import Google, credentials_of
+from lighthouse_calendar.oauth import ClientError, SignIn, check_client
+from lighthouse_calendar.providers import AuthError, OfflineError, SyncReset
+from lighthouse_calendar.sample import HOME, Sample
+from lighthouse_calendar.store import Store
+from lighthouse_calendar.times import UTC, ms
 
 FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NY = ZoneInfo("America/New_York")
@@ -254,7 +254,7 @@ class SampleTest(unittest.TestCase):
 
 
 class Host:
-    """The backend on FakeGalaxia, against the fake Google (GALAXIA_CALENDAR_GOOGLE), signed in already: its instance
+    """The backend on FakeLighthouse, against the fake Google (LIGHTHOUSE_CALENDAR_GOOGLE), signed in already: its instance
     open, agent c1 attached, a panel open."""
 
     def __init__(self, test, sample=False):
@@ -282,12 +282,12 @@ class Host:
         test.addCleanup(shutil.rmtree, self.data, True)
         with open(os.path.join(self.data, "credentials.json"), "w") as f:
             json.dump(self.g.saved(), f)
-        env = mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_GOOGLE": self.g.origin, "GALAXIA_CALENDAR_PROVIDER": "",
-                                           "GALAXIA_CALENDAR_AGENTS": "", "OAUTHLIB_INSECURE_TRANSPORT": "1"})
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_GOOGLE": self.g.origin, "LIGHTHOUSE_CALENDAR_PROVIDER": "",
+                                           "LIGHTHOUSE_CALENDAR_AGENTS": "", "OAUTHLIB_INSECURE_TRANSPORT": "1"})
         env.start()
         test.addCleanup(env.stop)
         made = []
-        self.fake = FakeGalaxia(lambda g: made.append(be.setup(g)), folder=FOLDER, data=self.data)
+        self.fake = FakeLighthouse(lambda g: made.append(be.setup(g)), folder=FOLDER, data=self.data)
         self.app = made[0]
         test.addCleanup(self.close)
         self.inst = self.fake.open()
@@ -424,7 +424,7 @@ class BackendTest(unittest.TestCase):
         self.assertEqual(self.h.g.events[ME]["standup"]["location"], "Room 2")
 
     def test_delete_waits_for_undo_then_deletes(self):
-        with mock.patch("galaxia_calendar.core.UNDO_WAIT", 0.2):
+        with mock.patch("lighthouse_calendar.core.UNDO_WAIT", 0.2):
             pass
         got = self.h.post("delete", {"id": "review", "scope": "this"})
         self.assertTrue(self.h.post("undo_delete", {"pending": got["pending"]})["undone"])
@@ -541,7 +541,7 @@ class OwnAgentTest(unittest.TestCase):
         self.assertEqual(self.h.fake.platform.started, [])
         self.assertEqual([c["channel"] for c in self.h.calls("agents.send")], ["c1"])
 
-    def older_galaxia(self):
+    def older_lighthouse(self):
         """A Lighthouse before 1.18: its agents.list says no `own`."""
         listed = self.h.fake.platform._agents_list
         self.h.fake.platform._agents_list = lambda inst, args, incoming: [
@@ -602,9 +602,9 @@ class OwnAgentTest(unittest.TestCase):
         self.assertEqual(self.h.calls("agents.send"), [])
         self.assertEqual(self.h.app.store.get("agent")["channel"], started["channel"])
 
-    def test_on_an_older_galaxia_the_one_named_calendar_is_its_own(self):
+    def test_on_an_older_lighthouse_the_one_named_calendar_is_its_own(self):
         """(1.17: no `own`) The attached agent named "Calendar" taken for its own, another attached beside it not."""
-        self.older_galaxia()
+        self.older_lighthouse()
         self.h.fake.attach(self.h.inst, "c1")
         self.h.fake.platform.states["own-1"] = {"name": "Calendar"}
         self.h.fake.attach(self.h.inst, "own-1")
@@ -612,10 +612,10 @@ class OwnAgentTest(unittest.TestCase):
         self.assertEqual(self.h.fake.platform.started, [])
         self.assertEqual(self.sent(), ["own-1"])
 
-    def test_on_an_older_galaxia_its_own_renamed_is_the_lone_one(self):
+    def test_on_an_older_lighthouse_its_own_renamed_is_the_lone_one(self):
         """(1.17: no `own`) Renamed by the user (no row named "Calendar"): the instance's one attached agent taken for
         its own, asked, kept; none started."""
-        self.older_galaxia()
+        self.older_lighthouse()
         self.h.fake.platform.states["own-1"] = {"name": "Day planner"}
         self.h.fake.attach(self.h.inst, "own-1")
         self.quick_add()
@@ -642,7 +642,7 @@ class OwnAgentTest(unittest.TestCase):
     def test_the_morning_brief_is_asked_once_and_notified(self):
         self.h.post("settings", {"brief_time": "00:00"})
         day = self.h.today                     # (a day with events: one with nothing on isn't briefed)
-        with mock.patch("galaxia_calendar.assist.datetime") as dt:
+        with mock.patch("lighthouse_calendar.assist.datetime") as dt:
             dt.fromtimestamp.side_effect = lambda t, tz=None: datetime(day.year, day.month, day.day, 8, 0, tzinfo=tz)
             dt.side_effect = datetime
             self.h.app.brief_due()
@@ -670,7 +670,7 @@ class OwnAgentTest(unittest.TestCase):
         self.h.post("settings", {"ai_find_time": False})
         status, got = self.h.post("ask", {"kind": "find_time", "text": "30 min with Ana"}, ok=False)
         self.assertEqual(status, 403)
-        with mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_AGENTS": "held"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_AGENTS": "held"}):
             self.h.post("ask", {"kind": "quick_add", "text": "something vague"})
         self.assertEqual(self.h.fake.platform.started, [])
         self.assertEqual(len(self.h.get("state")["asks"]), 1)
@@ -832,7 +832,7 @@ class TellTest(unittest.TestCase):
         self.assertEqual(self.h.fake.platform.started, [])
 
     def test_held_agents_keep_it_unsent(self):
-        with mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_AGENTS": "held"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_AGENTS": "held"}):
             got = self.h.post("tell", {"text": "move it", "event": "review"})
         self.assertTrue(got["held"])
         self.assertIn("move it", got["ask"]["message"])
@@ -961,9 +961,9 @@ class SampleBackendTest(unittest.TestCase):
     def test_the_sample_calendar_needs_no_sign_in(self):
         data = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, data, True)
-        with mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_PROVIDER": "sample", "GALAXIA_CALENDAR_AGENTS": "held"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_PROVIDER": "sample", "LIGHTHOUSE_CALENDAR_AGENTS": "held"}):
             made = []
-            fake = FakeGalaxia(lambda g: made.append(be.setup(g)), folder=FOLDER, data=data)
+            fake = FakeLighthouse(lambda g: made.append(be.setup(g)), folder=FOLDER, data=data)
             self.addCleanup(fake.close)
             self.addCleanup(made[0].stop)
             inst = fake.open()
@@ -1241,12 +1241,12 @@ class CarriedOverTest(unittest.TestCase):
         s.add_proposal({"action": "create", "cal": ME, "fields": {"title": "Old idea", "start": 1, "end": 2}})
         s.close()
         g.offline = True                                                   # the cache alone: nothing fetched
-        env = mock.patch.dict(os.environ, {"GALAXIA_CALENDAR_GOOGLE": g.origin, "GALAXIA_CALENDAR_PROVIDER": "",
-                                           "GALAXIA_CALENDAR_AGENTS": "", "OAUTHLIB_INSECURE_TRANSPORT": "1"})
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_CALENDAR_GOOGLE": g.origin, "LIGHTHOUSE_CALENDAR_PROVIDER": "",
+                                           "LIGHTHOUSE_CALENDAR_AGENTS": "", "OAUTHLIB_INSECURE_TRANSPORT": "1"})
         env.start()
         self.addCleanup(env.stop)
         made = []
-        fake = FakeGalaxia(lambda gx: made.append(be.setup(gx)), folder=FOLDER, data=data)
+        fake = FakeLighthouse(lambda gx: made.append(be.setup(gx)), folder=FOLDER, data=data)
         self.addCleanup(fake.close)
         self.addCleanup(made[0].stop)
         inst = fake.open()

@@ -2,7 +2,7 @@
 
 Two providers now: `google` (google.py: Google Calendar's REST API, signed in with the user's own OAuth client) and
 `sample` (sample.py: a made-up calendar with "now"-relative events, for trying the app on a scratch platform and for
-its browser tests; chosen by GALAXIA_CALENDAR_PROVIDER=sample, never offered in the panel).
+its browser tests; chosen by LIGHTHOUSE_CALENDAR_PROVIDER=sample, never offered in the panel).
 
 Events and calendars keep Google Calendar's JSON shape (its Events and CalendarList resources) whatever the provider:
 the rest of the app reads that one shape."""
@@ -10,7 +10,7 @@ the rest of the app reads that one shape."""
 import os
 from typing import Dict, List, Optional, Tuple
 
-PROVIDER_ENV = "GALAXIA_CALENDAR_PROVIDER"
+PROVIDER_ENV = "LIGHTHOUSE_CALENDAR_PROVIDER"
 
 
 class ProviderError(Exception):

@@ -55,7 +55,7 @@ export function tellBox(about) {
 
 /** Its agent's conversation shown, as a click on a link to it in Chat shows it. */
 function openAgent(channel) {
-  Promise.resolve(G.galaxia.ui.link(`ag://actors/${channel}`)).catch((err) => failed(err, "Couldn't open the conversation"));
+  Promise.resolve(G.lighthouse.ui.link(`ag://actors/${channel}`)).catch((err) => failed(err, "Couldn't open the conversation"));
 }
 
 /** A box drawn again (the popover redrawn under it): the one shown kept, with its words, and the focus and caret in it

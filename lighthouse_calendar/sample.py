@@ -1,4 +1,4 @@
-"""Made-up calendars, rich enough to show every feature (GALAXIA_CALENDAR_PROVIDER=sample): for trying the app on a
+"""Made-up calendars, rich enough to show every feature (LIGHTHOUSE_CALENDAR_PROVIDER=sample): for trying the app on a
 scratch platform and for its browser tests. Its people and places are invented (example.com and the like).
 
 Three made-up accounts (ACCOUNTS): work and personal, added when the app first starts, and a third the panel's "Add
@@ -18,9 +18,9 @@ import uuid
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 
-from galaxia_calendar import recur
-from galaxia_calendar.providers import NotShared, Provider, ProviderError, SyncReset
-from galaxia_calendar.times import UTC, local_zone_name, moment, ms, zone
+from lighthouse_calendar import recur
+from lighthouse_calendar.providers import NotShared, Provider, ProviderError, SyncReset
+from lighthouse_calendar.times import UTC, local_zone_name, moment, ms, zone
 
 FILE = "sample.json"
 ME = "alex.rivera@example.com"                 # the work account

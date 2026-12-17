@@ -2,7 +2,7 @@
 its AuthorizedSession, the calls made with that session (no client library). Scope: calendar (events, calendar list,
 free/busy).
 
-GALAXIA_CALENDAR_GOOGLE (tests only): the origin of a fake Google, in place of www.googleapis.com."""
+LIGHTHOUSE_CALENDAR_GOOGLE (tests only): the origin of a fake Google, in place of www.googleapis.com."""
 
 import os
 from datetime import datetime
@@ -14,12 +14,12 @@ from google.auth.exceptions import RefreshError, TransportError
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.credentials import Credentials
 
-from galaxia_calendar.providers import AuthError, NotShared, OfflineError, Provider, ProviderError, SyncReset
-from galaxia_calendar.times import UTC, ms
+from lighthouse_calendar.providers import AuthError, NotShared, OfflineError, Provider, ProviderError, SyncReset
+from lighthouse_calendar.times import UTC, ms
 
 SCOPES = ["https://www.googleapis.com/auth/calendar"]
 API = "https://www.googleapis.com/calendar/v3"
-BASE_ENV = "GALAXIA_CALENDAR_GOOGLE"
+BASE_ENV = "LIGHTHOUSE_CALENDAR_GOOGLE"
 TIMEOUT = 30
 PAGE = 2500
 

@@ -14,7 +14,7 @@ os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")   # Google may grant sc
 
 from google_auth_oauthlib.flow import Flow  # noqa: E402
 
-from galaxia_calendar.google_home import granted  # noqa: E402
+from lighthouse_calendar.google_home import granted  # noqa: E402
 
 WAIT = 600.0              # seconds the listener waits for Google's redirect before it closes
 
